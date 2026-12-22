@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 1 * * *' # daily, 06:17 in Pakistan, to pick up a new resume from Drive
 permissions:
   contents: read
   pages: write
@@ -15,6 +17,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # The committed copies are for local dev. If Drive fails, the job stops and the live site stays as it is.
+      - name: Get latest resume from Google Drive
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 -o public/Muhammad-Ismail-Resume.pdf 'https://drive.google.com/uc?export=download&id=1sZl7VwT8lkET0y3EZAVQS46vfBxwpalg'
+          head -c 5 public/Muhammad-Ismail-Resume.pdf | grep -q '%PDF-' || { echo '::error::Drive did not return a PDF. Is the resume still shared with anyone with the link?'; exit 1; }
+          sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils webp
+          pdftoppm -r 240 -png -singlefile public/Muhammad-Ismail-Resume.pdf "$RUNNER_TEMP/resume"
+          cwebp -quiet -q 92 "$RUNNER_TEMP/resume.png" -o src/assets/resume.webp
       - uses: withastro/action@v6
   deploy:
     needs: build
