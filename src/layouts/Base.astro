@@ -42,6 +42,7 @@ const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
     <title>{full}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <meta name="robots" content="max-image-preview:large" />}
+    <meta name="google-site-verification" content="yIGGpWyX4XAdK_p1EfEgr63dMnHiWO7ZOJuI6yzktAk" />
     <link rel="canonical" href={url} />
     <meta name="author" content={site.name} />
     <meta name="theme-color" content={theme?.bg ?? '#fbd09a'} />
@@ -61,6 +62,14 @@ const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <script is:inline type="application/ld+json" set:html={json(graph)} />
+    <script is:inline>
+      // Microsoft Clarity. Live site only, so local previews stay out of the numbers.
+      if (location.hostname === 'ismi29ch.github.io') (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+      })(window, document, "clarity", "script", "zx9gpl68ej");
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
