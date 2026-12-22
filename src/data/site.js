@@ -7,6 +7,7 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/mrismich/',
   github: 'https://github.com/ismi29ch',
   resume: '/Muhammad-Ismail-Resume.pdf',
+  formKey: '03ec4bb9-3087-46f2-ad6a-0d56526acfbb', // Web3Forms access key. Public by design: it can only deliver letters to my inbox.
 };
 export const jobs = [
   { role: 'Lead Software Engineer', at: 'Studio Shoku', where: 'Remote', from: 'Oct 2024', to: 'Now',

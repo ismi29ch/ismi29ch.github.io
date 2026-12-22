@@ -6,7 +6,6 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test",
     "og": "node scripts/og.mjs"
   },
   "dependencies": {

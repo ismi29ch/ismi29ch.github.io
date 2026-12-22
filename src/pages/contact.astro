@@ -6,8 +6,6 @@ import Wins from '../components/Wins.astro';
 import Copy from '../components/Copy.astro';
 import portrait from '../assets/portrait.png';
 import { site } from '../data/site.js';
-// Set PUBLIC_CONTACT_API at build time. Without it the form opens the visitor's email app, already filled in.
-const api = import.meta.env.PUBLIC_CONTACT_API || (import.meta.env.DEV ? '/api/contact' : '');
 const topics = ['A project', 'A role', 'Just hello'];
 ---
 <Base title="Contact" image="contact" description="Write to Muhammad Ismail about a project, a role or a system that needs untangling. The letter goes straight to his inbox." footer={false}>
@@ -25,7 +23,7 @@ const topics = ['A project', 'A role', 'Just hello'];
     </div>
 
     <div class="desk">
-      <form class="sheet themed" novalidate data-api={api} data-to={site.email}>
+      <form class="sheet themed" novalidate data-key={site.formKey} data-to={site.email}>
         <div class="stamp" aria-hidden="true"><div><Image src={portrait} alt="" width={260} loading="eager" /><span>Lahore</span></div><svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="54" /><circle cx="60" cy="60" r="38" /><path d="M-40 48q12-8 24 0t24 0 24 0 24 0 24 0 24 0M-40 62q12-8 24 0t24 0 24 0 24 0 24 0 24 0M-40 76q12-8 24 0t24 0 24 0 24 0 24 0 24 0" /></svg></div>
         <fieldset><legend>This is about</legend><div class="topics">{topics.map((t, i) => <label><input type="radio" name="topic" value={t} checked={i === 0} /><span>{t}</span></label>)}</div></fieldset>
         <div class="f letter"><label for="message">Dear Ismail,</label><textarea id="message" name="message" rows="6" required minlength="10" maxlength="5000" aria-describedby="e-message" placeholder="We are building…"></textarea><p class="err" id="e-message"></p></div>
@@ -51,7 +49,6 @@ const topics = ['A project', 'A role', 'Just hello'];
     name: (v) => (v.trim() ? '' : 'Add your name.'),
     email: (v, el) => (!v.trim() ? 'Add your email, so I can reply.' : el.validity.typeMismatch || !/\.[^\s.]{2,}$/.test(v.trim()) ? 'Check the email address.' : ''),
   };
-  let opened = performance.now();
   const flag = (el, text) => { document.getElementById(`e-${el.name}`).textContent = text; el.toggleAttribute('aria-invalid', !!text); if (text) el.setAttribute('aria-invalid', 'true'); return !text; };
   const check = (el) => flag(el, say[el.name](el.value, el));
   // Judge a field once the visitor leaves it, then clear the message as they fix it.
@@ -69,20 +66,22 @@ const topics = ['A project', 'A role', 'Just hello'];
     if (bad.length) return bad[0].focus();
     const d = Object.fromEntries(new FormData(form));
     fail.hidden = true;
-    if (!form.dataset.api) { location.href = mailto(d); return trouble('Your email app should open with the letter in it.', d); }
     btn.disabled = true; label.textContent = 'Sending';
     try {
-      const res = await fetch(form.dataset.api, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...d, took: Math.round(performance.now() - opened) }), signal: AbortSignal.timeout(15000) });
+      const { website, ...letter } = d; // `website` is a hidden field that only bots fill in
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({ access_key: form.dataset.key, subject: `${d.topic}: ${d.name}`, from_name: 'Portfolio', botcheck: !!website, ...letter }),
+      });
       const out = await res.json().catch(() => ({}));
-      if (res.status === 422 && out.errors) { fields.filter((el) => out.errors[el.name]).forEach((el, i) => { flag(el, out.errors[el.name]); if (!i) el.focus(); }); return; }
-      if (!res.ok) return trouble(`${out.error ?? 'The letter did not go out.'} Your words are still here.`, d);
+      if (!res.ok || !out.success) return trouble('The letter did not go out. Your words are still here.', d);
       sent.querySelector('b').textContent = d.name; sent.querySelector('p span').textContent = d.email;
       form.classList.add('gone');
       setTimeout(() => { form.hidden = true; sent.hidden = false; sent.focus(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900);
     } catch { trouble('The letter did not go out. Your words are still here.', d); }
     finally { btn.disabled = false; label.textContent = idle; }
   });
-  sent.querySelector('button').addEventListener('click', () => { form.reset(); form.classList.remove('gone'); form.hidden = false; sent.hidden = true; opened = performance.now(); fields[0].focus(); });
+  sent.querySelector('button').addEventListener('click', () => { form.reset(); form.classList.remove('gone'); form.hidden = false; sent.hidden = true; fields[0].focus(); });
 </script>
 <style>
   .page { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2.5rem, 6vw, 7rem); align-items: center; padding-block: clamp(6rem, 14vh, 9rem) clamp(3rem, 6vw, 5rem); }
