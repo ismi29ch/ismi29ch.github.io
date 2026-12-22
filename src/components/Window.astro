@@ -7,7 +7,7 @@ const { slug, kind = 'd', alt = '', host = '', film = false, eager = false, size
 const src = shot(slug, kind);
 ---
 {src && (
-  <div class:list={['win', { film }]} {...rest}>
+  <div class:list={['win', { long: film }]} {...rest}>
     <div class="bar" aria-hidden="true"><b></b><b></b><b></b><span>{host}</span></div>
     <div class="view">
       {kind === 'd' ? <Film slug={slug} alt={alt} eager={eager} sizes={sizes} widths={[480, 800, 1200, 1800]} /> : <Image src={src} alt={alt} widths={[480, 800, 1200, 1800]} sizes={sizes} quality={80} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />}
@@ -20,11 +20,11 @@ const src = shot(slug, kind);
   .bar b { width: .5rem; height: .5rem; border-radius: 50%; background: #5d554d; }
   .bar span { margin-inline: auto; padding-right: 2rem; }
   .view :global(img) { width: 100%; }
-  .film .view { aspect-ratio: 16 / 10; overflow: hidden; }
+  .long .view { aspect-ratio: 16 / 10; overflow: hidden; }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      .film .view { container-type: size; }
-      .film .view :global(img) { animation: film linear both; animation-timeline: view(); animation-range: entry 80% exit 30%; }
+      .long .view { container-type: size; }
+      .long .view :global(img) { animation: film linear both; animation-timeline: view(); animation-range: entry 80% exit 30%; }
       @keyframes film { to { transform: translateY(calc(-100% + 100cqh)); } }
     }
   }
