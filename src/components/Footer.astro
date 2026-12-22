@@ -1,0 +1,28 @@
+---
+import Copy from './Copy.astro';
+import { site } from '../data/site.js';
+---
+<footer class="foot themed">
+  <div class="wrap">
+    <p class="big say">Something to build, or something to untangle?</p>
+    <div class="row">
+      <a class="link mid" href="/contact/">Write to me</a>
+      <Copy value={site.email} label="Copy email address" done="Email address copied"><span class="mail">{site.email}</span></Copy>
+    </div>
+    <div class="base small">
+      <p>{site.name}, Lahore. It is <time data-clock>--:--</time> here.</p>
+      <ul><li><a class="link" href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a></li><li><a class="link" href={site.github} target="_blank" rel="noopener">GitHub</a></li></ul>
+    </div>
+  </div>
+</footer>
+<style>
+  .foot { background: #1b1612; color: #fff8ee; --bg: #1b1612; --ink: #fff8ee; --accent: #ffb773; --on: #1b1612; padding-block: clamp(5rem, 11vw, 10rem) clamp(7.5rem, 9vw, 3rem); }
+  .say { font-weight: 780; letter-spacing: -.045em; line-height: .96; max-width: 14ch; text-wrap: balance; }
+  .row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1.5rem 3rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .row .link { color: #fbd09a; font-weight: 700; letter-spacing: -.03em; }
+  .mail { font-size: 1.125rem; }
+  .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; margin-top: clamp(4rem, 9vw, 8rem); padding-top: 1.5rem; border-top: 1px solid var(--line); color: #cfc4b6; }
+  .base ul { display: flex; gap: 1.5rem; }
+  time { font-variant-numeric: tabular-nums; }
+  @media (min-width: 721px) { .foot { padding-bottom: 2.5rem; } .base { padding-right: 4rem; } } /* the scroll button rests in that corner */
+</style>

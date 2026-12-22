@@ -1,0 +1,84 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/fraunces/wght.css';
+import '@fontsource-variable/fraunces/wght-italic.css';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import '../styles/global.css';
+import Dock from '../components/Dock.astro';
+import Browser from '../components/Browser.astro';
+import Palette from '../components/Palette.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site.js';
+import { projects, shot } from '../data/projects.js';
+
+const { title, description, image = 'home', imageAlt, theme, schema = [], type = 'website', noindex = false, footer = true } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(`/og/${image}.jpg`, Astro.site).href;
+const full = title === site.name ? `${site.name} · ${site.role}` : `${title} · ${site.name}`;
+const vars = theme && Object.entries(theme).map(([k, v]) => `--${k}:${v}`).join(';');
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Person', '@id': `${site.url}/#me`, name: site.name, jobTitle: 'Lead Software Engineer', url: `${site.url}/`, image: `${site.url}/og/home.jpg`,
+      worksFor: { '@type': 'Organization', name: 'Studio Shoku' }, alumniOf: { '@type': 'CollegeOrUniversity', name: 'COMSATS University Lahore' },
+      address: { '@type': 'PostalAddress', addressLocality: 'Lahore', addressCountry: 'PK' },
+      knowsAbout: ['TypeScript', 'Node.js', 'React', 'Next.js', 'Retrieval-augmented generation', 'Semantic search'], sameAs: [site.linkedin, site.github] },
+    { '@type': 'WebSite', '@id': `${site.url}/#site`, url: `${site.url}/`, name: site.name, publisher: { '@id': `${site.url}/#me` } },
+    ...schema,
+  ],
+};
+// Shared by the built-in browser and the command palette.
+const data = projects.map((p) => ({
+  slug: p.slug, name: p.name, kind: p.kind, url: p.url, embed: p.embed, bg: p.theme.bg, ink: p.theme.ink,
+  full: p.url && !p.embed ? shot(p.slug, 'full')?.src : undefined, m: p.url ? shot(p.slug, 'm')?.src : undefined,
+}));
+const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="en" style={vars}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <meta name="robots" content="max-image-preview:large" />}
+    <link rel="canonical" href={url} />
+    <meta name="author" content={site.name} />
+    <meta name="theme-color" content={theme?.bg ?? '#fbd09a'} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt ?? full} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    <script is:inline type="application/ld+json" set:html={json(graph)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Dock />
+    <main id="main"><slot /></main>
+    {footer && <Footer />}
+    <Browser />
+    <Palette />
+    <div class="toast" role="status" aria-live="polite"></div>
+    <script is:inline type="application/json" id="data" set:html={json(data)} />
+    <script>import '../scripts/site.js'; import '../scripts/cue.js'; import '../scripts/face.js';</script>
+  </body>
+</html>
+<style is:global>
+  .toast {
+    position: fixed; left: 50%; bottom: calc(6.5rem + env(safe-area-inset-bottom)); z-index: 60; translate: -50% 1rem; opacity: 0; pointer-events: none;
+    background: #1b1612; color: #fff8ee; padding: .75rem 1.125rem; border-radius: 12px; font-size: .9375rem; font-weight: 560; box-shadow: var(--shadow);
+    transition: opacity .16s, translate .16s var(--out);
+  }
+  .toast.on { opacity: 1; translate: -50% 0; transition-duration: .24s; }
+</style>

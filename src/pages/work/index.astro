@@ -1,0 +1,50 @@
+---
+import Film from '../../components/Film.astro';
+import Icon from '../../components/Icon.astro';
+import Base from '../../layouts/Base.astro';
+import { projects, tags } from '../../data/projects.js';
+import { site } from '../../data/site.js';
+const schema = [{ '@type': 'CollectionPage', name: 'Work', url: `${site.url}/work/`, author: { '@id': `${site.url}/#me` }, mainEntity: { '@type': 'ItemList', itemListElement: projects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: `${site.url}/work/${p.slug}/` })) } }];
+---
+<Base title="Work" image="work" description="Eighteen projects by Muhammad Ismail: marketplaces, AI recruiting, school technology, stores, tills, gyms and farm apps. Open any without leaving the page." schema={schema}>
+  <header class="wrap top">
+    <h1 class="big">Eighteen projects, no two alike</h1>
+    <p class="lead">Each one keeps its own colours, type and character here, because that is how it was built.</p>
+    <div class="bar">
+      <div class="chips" role="group" aria-label="Filter projects">{['All', ...tags].map((t) => <button type="button" data-filter={t} aria-pressed={t === 'All'}>{t}</button>)}</div>
+      <div class="tell"><button type="button" class="motion" data-motion><Icon name="film" size={18} /><span>Pause films</span></button><p class="soft" data-count aria-live="polite">18 projects</p></div>
+    </div>
+  </header>
+  <ul class="tiles all" data-name="All projects">
+    {projects.map((p, i) => (
+      <li data-tags={p.tags.join('|')} data-voice={p.voice} class="themed" style={`--bg:${p.theme.bg};--ink:${p.theme.ink};--accent:${p.theme.accent};--n:${Math.max(...p.name.split(' ').map((w) => w.length))};view-transition-name:t-${p.slug}`}>
+        <a href={`/work/${p.slug}/`} data-morph={p.slug}>
+          <span class="name"><b class="voice">{p.name}</b><span>{p.kind}</span></span>
+          <span class="pic"><Film slug={p.slug} eager={i < 2} /></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Base>
+<style>
+  .top { padding-top: max(var(--clear), min(17vh, 10rem)); padding-bottom: 2.5rem; }
+  h1 { max-width: 12ch; } .lead { margin-top: 1.5rem; max-width: 34rem; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .tell { display: flex; align-items: center; gap: 1.5rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .chips button { min-height: 2.75rem; padding-inline: 1.125rem; border-radius: 10px; background: var(--lift); font-weight: 580; transition: background-color .15s, color .15s; } .chips button:active { transform: scale(.96); }
+  .chips [aria-pressed='true'] { background: var(--ink); color: var(--bg); } @media (hover: hover) { .chips [aria-pressed='false']:hover { background: var(--line); } }
+  .tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(.75rem, 1.4vw, 1.375rem); padding: 0 clamp(.75rem, 1.4vw, 1.375rem) clamp(5rem, 9vw, 8rem); }
+  li { grid-column: span 2; background: var(--bg); color: var(--ink); border-radius: 22px; overflow: hidden; container-type: inline-size; }
+  .all li:nth-child(7n + 1), .all li:nth-child(7n), .all li:last-child { grid-column: span 4; }
+  a { display: flex; flex-direction: column; height: 100%; min-height: 27rem; text-decoration: none; }
+  .name { display: grid; gap: .625rem; padding: clamp(1.5rem, 6cqw, 2.5rem) clamp(1.5rem, 6cqw, 2.5rem) 0; } .name span { color: var(--soft); }
+  b { font-size: min(5.75rem, 84cqw / (var(--n) * var(--cw)), 15cqw * var(--grow, 1)); }
+  .pic { display: block; margin: auto 0 0 clamp(1.5rem, 6cqw, 2.5rem); padding-top: 2.25rem; transition: transform .55s var(--out); }
+  .pic :global(.reel) { height: 15.5rem; aspect-ratio: auto; border-radius: 12px 0 0 0; box-shadow: var(--shadow); }
+  .all li:nth-child(7n + 1) .pic :global(.reel), .all li:nth-child(7n) .pic :global(.reel), .all li:last-child .pic :global(.reel) { height: 21rem; }
+  @media (hover: hover) { a:hover .pic { transform: translate(-.75rem, -.75rem); } }
+  a:focus-visible { outline-offset: -6px; }
+  @media (max-width: 1000px) { .tiles li:nth-child(n) { grid-column: span 3; } }
+  @media (max-width: 700px) { .tiles li:nth-child(n) { grid-column: 1 / -1; } a { min-height: 0; } .tiles li:nth-child(n) .pic :global(.reel) { height: 13rem; } }
+</style>

@@ -1,0 +1,104 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Face from '../components/Face.astro';
+import { projects, shot } from '../data/projects.js';
+import { site, jobs, tools } from '../data/site.js';
+const used = (tool) => projects.filter((p) => p.stack.includes(tool));
+const quiet = [
+  ['Archangel', 'Accounting and inventory for US K–12 schools: sales orders, purchasing, warehouse work and live updates.', 'M10 8h60v64l-10-6-10 6-10-6-10 6-10-6-10 6zM24 26h32M24 40h32M24 54h18'],
+  ['BracesOnDemand', 'Dental aligners: SolidWorks macros build a 3D model for each patient, and a queue sends it to print.', 'M14 14c0 34 10 54 26 54s26-20 26-54M26 14c0 24 5 40 14 40s14-16 14-40M14 14h12M54 14h12M17 34h11M52 34h11M24 52l8-5M56 52l-8-5'],
+  ['Survey Conductor', 'Survey authoring, and checks on every answer: where it was given, how long it took, and what was said.', 'M40 72C24 54 16 44 16 32a24 24 0 0 1 48 0c0 12-8 22-24 40zM29 32l8 8 14-15'],
+  ['The private ones', 'Dashboards, back ends and internal tools for clients. Happy to talk about how, not who.', 'M16 36h48v34H16zM26 36V24a14 14 0 0 1 28 0v12M40 48v10'],
+];
+const start = 'Firebase';
+const schema = [{ '@type': 'ProfilePage', url: `${site.url}/about/`, name: `About ${site.name}`, mainEntity: { '@id': `${site.url}/#me` } }];
+---
+<Base title="About" image="about" type="profile" description="Muhammad Ismail leads teams of up to 10 engineers at Studio Shoku and still builds: AI moderation, semantic search, RAG assistants and the interfaces on top." schema={schema}>
+  <header class="top wrap">
+    <h1 class="big">I like the whole problem</h1>
+    <div class="card"><Face sizes="(max-width: 800px) 80vw, 36vw" /></div>
+    <div class="bio lead">
+      <p>I am Muhammad Ismail, an engineer in Lahore with six years behind me. I shape the architecture, build the back end, craft the screens and help the team ship.</p>
+      <p>At Studio Shoku I lead up to ten engineers across client platforms. I own delivery, code review and the standards we hold each other to.</p>
+      <p>Lately that has meant AI doing real jobs: moderation that stops spam, search that understands meaning, and assistants that answer from a school’s own schedules.</p>
+    </div>
+  </header>
+
+  <section class="kit themed">
+    <div class="wrap">
+      <h2 class="big rise">Tools, and where I used them</h2>
+      <p class="lead soft rise">The ones with a dot open a real project.</p>
+      <div class="cols">
+        <dl>{tools.map(([area, list]) => <div><dt>{area}</dt><dd>{list.map((t) => used(t).length ? <button type="button" data-tool={t} aria-pressed={t === start} aria-controls="used">{t}</button> : <span>{t}</span>)}</dd></div>)}</dl>
+        <div id="used" aria-live="polite">
+          {tools.flatMap(([, l]) => l).filter((t) => used(t).length).map((t) => (
+            <div data-used={t} hidden={t !== start}>
+              <h3>{t}</h3>
+              <ul>{used(t).map((p) => <li><a href={`/work/${p.slug}/`} style={`--c:${p.theme.bg}`}><Image src={shot(p.slug, 'd')} alt="" width={240} /><b>{p.name}</b><span class="soft small">{p.kind}</span></a></li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="quiet themed">
+    <div class="wrap">
+      <h2 class="big rise">Work you cannot click</h2>
+      <dl>{quiet.map(([n, t, d]) => <div class="rise"><dt><svg viewBox="0 0 80 80" aria-hidden="true"><path d={d} pathLength="1" /></svg>{n}</dt><dd>{t}</dd></div>)}</dl>
+    </div>
+  </section>
+
+  <section class="path wrap">
+    <h2 class="big rise">The path here</h2>
+    <ol>
+      {jobs.map((j, i) => (
+        <li><details open={i === 0}>
+          <summary><span class="when">{j.from} to {j.to === 'Now' ? 'now' : j.to}</span><h3>{j.at}</h3><span class="soft">{j.role}</span><i aria-hidden="true"></i></summary>
+          <div class="more"><ul>{j.did.map((d) => <li>{d}</li>)}</ul><p class="soft">{j.stack.join(', ')}</p></div>
+        </details></li>
+      ))}
+      <li><p class="when">2016 to 2020</p><h3>COMSATS University Lahore</h3><p class="soft">BS Software Engineering</p></li>
+    </ol>
+  </section>
+</Base>
+<script>
+  const show = (tool) => {
+    document.querySelectorAll('[data-tool]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tool === tool));
+    document.querySelectorAll('[data-used]').forEach((d) => { d.hidden = d.dataset.used !== tool; });
+  };
+  document.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => show(b.dataset.tool)));
+</script>
+<style>
+  .top { padding-top: max(var(--clear), min(17vh, 10rem)); display: grid; overflow: clip; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 0 clamp(2.5rem, 5vw, 5rem); align-items: center; }
+  h1 { grid-column: 1 / -1; font-size: clamp(3rem, 7.7vw, 9rem); position: relative; letter-spacing: -.055em; line-height: .88; text-wrap: nowrap; }
+  .card { margin: -1.5vw 0 -.5rem calc(var(--pad) * -.5); }
+  .bio p + p { margin-top: 1.25rem; } .bio { max-width: 38rem; font-size: clamp(1.1875rem, 1.75vw, 1.625rem); }
+
+  .kit { background: var(--paper); --bg: #fff8ee; padding-block: clamp(5rem, 11vw, 10rem); } .kit .lead { margin-top: 1.25rem; }
+  .cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); margin-top: clamp(2.5rem, 5vw, 4.5rem); align-items: start; }
+  .kit dl > div { border-top: 1px solid var(--line); padding-block: 1.25rem; display: grid; grid-template-columns: 8.5rem 1fr; gap: .5rem 1.5rem; } .kit dt { padding-top: .5rem; color: var(--soft); }
+  .kit dd { display: flex; flex-wrap: wrap; gap: .125rem 1.375rem; font-size: clamp(1.25rem, 1.9vw, 1.75rem); font-weight: 640; letter-spacing: -.03em; } .kit dd > * { min-height: 2.75rem; display: inline-flex; align-items: center; }
+  .kit button { gap: .5rem; border-radius: 8px; transition: color .15s; } .kit button::after { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: var(--pop); transition: scale .2s var(--out), background-color .15s; }
+  .kit button[aria-pressed='true'] { color: var(--pop); } .kit button[aria-pressed='true']::after { scale: 1.6; } @media (hover: hover) { .kit button:hover { color: var(--pop); } }
+  #used { position: sticky; top: 7rem; background: var(--ink); color: var(--paper); --ink: #fff8ee; --bg: #1b1612; background: #1b1612; border-radius: 22px; padding: 1.5rem; min-height: 27rem; --soft: #cfc4b6; } #used h3 { font-size: 2rem; font-stretch: 112%; margin: .25rem .375rem 1rem; }
+  #used a { display: grid; grid-template-columns: 5.5rem 1fr; column-gap: 1rem; align-items: center; padding: .375rem; border-radius: 12px; text-decoration: none; transition: background-color .15s; } #used a:hover { background: rgb(255 248 238 / .1); }
+  #used a :global(img) { grid-row: 1 / 3; width: 5.5rem; height: 3.25rem; object-fit: cover; object-position: 50% 0; border-radius: 7px; } #used b { align-self: end; line-height: 1.2; } #used span { align-self: start; }
+
+  .quiet { background: var(--accent); color: #fff; --bg: #16213f; --ink: #fff8ee; padding-block: clamp(5rem, 11vw, 10rem); }
+  .quiet dl { margin-top: clamp(2.5rem, 5vw, 4.5rem); } .quiet dl > div { display: grid; grid-template-columns: 5fr 7fr; gap: .5rem 2rem; padding-block: 1.75rem; border-top: 1px solid rgb(255 248 238 / .2); align-items: center; } .quiet dt { display: flex; align-items: center; gap: 1.5rem; } .quiet svg { flex: none; width: clamp(3.25rem, 5vw, 4.5rem); fill: none; stroke: #fbd09a; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; } .quiet dd { color: #d5d3d6; }
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { .quiet path { stroke-dasharray: 1; animation: draw linear both; animation-timeline: view(); animation-range: entry 20% cover 40%; } @keyframes draw { from { stroke-dashoffset: 1; } } } }
+  .quiet dt { font-size: clamp(1.625rem, 3vw, 2.75rem); font-weight: 740; letter-spacing: -.035em; line-height: 1.05; } .quiet dd { font-size: 1.25rem; line-height: 1.45; max-width: 36rem; }
+
+  .path { padding-block: clamp(5rem, 11vw, 10rem); } .path ol { margin-top: clamp(2.5rem, 5vw, 4.5rem); }
+  .path summary, .path ol > li:last-child { display: grid; grid-template-columns: 4fr 4fr 4fr 1.75rem; gap: .25rem 2rem; align-items: center; padding-block: 1.5rem; } .path ol > li { border-top: 2px solid var(--ink); } .path h3 { font-size: clamp(1.5rem, 2.4vw, 2.25rem); font-stretch: 108%; } .when { font-variant-numeric: tabular-nums; }
+  .path summary { list-style: none; cursor: pointer; } .path summary::-webkit-details-marker { display: none; }
+  summary i { width: 1.375rem; height: 1.375rem; background: linear-gradient(currentColor, currentColor) 50% / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2.5px 100% no-repeat; transition: rotate .35s var(--out); } details[open] summary i { rotate: 135deg; }
+  .path details { interpolate-size: allow-keywords; } .path details::details-content { height: 0; overflow: clip; transition: height .4s var(--out), content-visibility .4s allow-discrete; } .path details[open]::details-content { height: auto; }
+  .more { display: grid; grid-template-columns: 8fr 4fr; gap: 2rem; padding: .5rem 3.75rem 2.75rem 0; } .more ul { display: grid; gap: .875rem; max-width: 46rem; font-size: 1.125rem; } .more ul li { padding-left: 1.5rem; position: relative; } .more ul li::before { content: ''; position: absolute; left: 0; top: .72em; width: .75rem; height: 2.5px; background: var(--pop); }
+  @media (max-width: 800px) {
+    .top, .cols { grid-template-columns: minmax(0, 1fr); } h1 { text-wrap: balance; font-size: 17.5vw; }
+    .kit dl > div, .quiet dl > div, .more, .path ol > li:last-child { grid-template-columns: 1fr; } .more { padding-right: 0; } .path summary { grid-template-columns: 1fr 1.75rem; } .path summary > :not(i) { grid-column: 1; } .path summary i { grid-area: 1 / 2 / 4; } .card { margin: -4vw -8vw 0; } .bio { padding-block: 2.5rem 4rem; } #used { position: static; min-height: 0; }
+  }
+</style>

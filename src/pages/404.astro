@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+---
+<Base title="Page not found" description="This page does not exist." noindex footer={false}>
+  <section class="wrap">
+    <h1><span>4</span><i></i><span>4</span></h1>
+    <p class="lead">This page is not here. The other eighteen projects are.</p>
+    <Button href="/work/">See the work</Button>
+  </section>
+</Base>
+<style>
+  section { min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 2rem; padding-bottom: 7rem; }
+  h1 { display: flex; align-items: center; gap: .04em; font-size: min(44vw, 34rem); line-height: .75; font-stretch: 62%; font-weight: 860; }
+  i { width: .5em; height: .72em; border-radius: 50%; background: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) { i { animation: roll 2.8s var(--out) infinite alternate; } @keyframes roll { from { transform: scaleX(.55); } } }
+</style>

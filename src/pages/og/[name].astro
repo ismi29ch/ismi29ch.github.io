@@ -1,0 +1,33 @@
+---
+// Share images. Dev only: `npm run og` photographs these at 1200 x 630 into public/og. Nothing here is built.
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/fraunces/wght.css';
+import '../../styles/global.css';
+import { Image } from 'astro:assets';
+import portrait from '../../assets/portrait.png';
+import { projects, bySlug, shot } from '../../data/projects.js';
+import { site } from '../../data/site.js';
+export function getStaticPaths() {
+  if (!import.meta.env.DEV) return [];
+  return ['home', 'work', 'about', 'contact', 'resume', ...projects.map((p) => p.slug)].map((name) => ({ params: { name } }));
+}
+const { name } = Astro.params;
+const p = bySlug(name), t = p?.theme;
+const words = { work: 'Eighteen projects', about: 'I like the whole problem', contact: 'Write me a letter', resume: 'Resume' };
+const strip = ['townpost', 'greenhomes', 'albahr', 'titan', 'shapemorfi', 'eventors'];
+---
+<html lang="en" style={t && `--bg:${t.bg};--ink:${t.ink};--accent:${t.accent};--on:${t.on}`}><head><meta charset="utf-8" /></head><body class:list={['themed', name]}>
+  {p ? <main class="project themed" data-voice={p.voice} style={`--n:${Math.max(...p.name.split(' ').map((w) => w.length))};--max:${p.name.split(' ').length > 2 ? 84 : 118}px`}>
+      <div><p>{p.kind}</p><h1 class="voice">{p.name}</h1><p class="line">{p.line}</p></div>
+      <Image src={shot(p.slug, 'd')} alt="" width={1100} /><footer><Image src={portrait} alt="" width={120} />{site.name}</footer></main>
+    : name === 'home' ? <main class="home"><h1><span>Muhammad</span><span>Ismail</span></h1><Image src={portrait} alt="" width={1100} /><p>Lead full-stack<br />and AI engineer</p><p class="r">Lahore,<br />working remotely</p></main>
+    : name === 'work' ? <main class="wall"><h1>{words.work}</h1><p>{site.name}, lead full-stack and AI engineer</p><div>{strip.map((s) => <Image src={shot(s, 'd')} alt="" width={560} />)}</div></main>
+    : <main class="me"><div><h1>{words[name]}</h1><p>{site.name}<br />{site.role}</p></div><Image src={portrait} alt="" width={1100} /></main>}
+</body></html>
+<style is:global>
+  body { width: 1200px; height: 630px; overflow: hidden; min-height: 0; } main { position: relative; width: 1200px; height: 630px; overflow: hidden; font-size: 27px; line-height: 1.3; font-weight: 560; } main h1 { font-weight: 840; letter-spacing: -.045em; line-height: .88; }
+  .home h1 { position: absolute; inset: 34px 48px auto; display: flex; justify-content: space-between; font-size: 172px; letter-spacing: -.03em; color: var(--accent); font-stretch: 62%; } .home h1 span:last-child { font-stretch: 74%; } .home img { position: absolute; width: 590px; height: auto; left: 325px; bottom: -34px; } .home p { position: absolute; left: 48px; bottom: 44px; font-weight: 640; font-size: 30px; } .home .r { left: auto; right: 48px; text-align: right; }
+  .me { background: var(--bg); } .me div { position: absolute; left: 60px; top: 64px; bottom: 54px; width: 620px; display: flex; flex-direction: column; justify-content: space-between; } .me h1 { font-size: 118px; font-stretch: 100%; color: var(--accent); } .me img { position: absolute; width: 620px; height: auto; right: -20px; bottom: -14px; }
+  .wall { background: #16213f; color: #fff8ee; padding: 56px 60px; } .wall h1 { font-size: 112px; font-stretch: 100%; } .wall p { margin-top: 18px; color: #fbd09a; } .wall div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 40px -140px 0 0; rotate: -3deg; transform-origin: 0 0; } .wall img { width: 100%; height: auto; border-radius: 12px; }
+  .project { background: var(--bg); color: var(--ink); } .project > div { position: absolute; left: 60px; top: 56px; width: 500px; } .project h1.voice { font-size: min(var(--max), 500px / (var(--n) * var(--cw))); margin: 20px 0 26px; } .project > div p:first-child { font-weight: 640; } .project .line { font-size: 28px; font-weight: 440; } .project > img { position: absolute; left: 610px; top: 84px; width: 860px; height: auto; border-radius: 16px; box-shadow: 0 30px 80px -20px rgb(0 0 0 / .5), 0 0 0 1px rgb(0 0 0 / .08); } .project footer { position: absolute; left: 60px; bottom: 48px; display: flex; align-items: center; gap: 16px; font-weight: 640; } .project footer img { width: 60px; height: 60px; object-fit: cover; object-position: 50% 10%; border-radius: 50%; background: #fbd09a; }
+</style>

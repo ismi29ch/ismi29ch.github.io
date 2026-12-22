@@ -1,0 +1,38 @@
+---
+import Icon from './Icon.astro';
+import { projects } from '../data/projects.js';
+import { site } from '../data/site.js';
+const rows = [
+  ['/', 'Home', 'Page'], ['/work/', 'All work', 'Page'], ['/about/', 'About', 'Page'], ['/resume/', 'Resume', 'Page', , 'cv experience pdf download'], ['/contact/', 'Contact', 'Page'],
+  ...projects.map((p) => [`/work/${p.slug}/`, p.name, p.kind, p.theme.bg, [...p.stack, ...p.tags].join(' ')]),
+  [site.linkedin, 'LinkedIn', 'Opens a new tab'], [site.github, 'GitHub', 'Opens a new tab'],
+];
+---
+<dialog id="palette" aria-label="Search">
+  <div class="field"><Icon name="search" /><input type="search" placeholder="Search projects, tools, pages" aria-label="Search projects, tools and pages" role="combobox" aria-expanded="true" aria-controls="p-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" /></div>
+  <ul id="p-list" role="listbox" aria-label="Results">
+    {rows.map(([href, name, kind, bg, more], i) => (
+      <li role="option" id={`p-${i}`} aria-selected="false" data-find={`${name} ${kind} ${more ?? ''}`.toLowerCase()}>
+        <a href={href} tabindex="-1" target={href.startsWith('http') ? '_blank' : undefined} rel="noopener"><i style={bg && `background:${bg}`} class:list={{ plain: !bg }}></i><b>{name}</b><span>{kind}</span></a>
+      </li>
+    ))}
+  </ul>
+  <p class="none" hidden>Nothing matches. Try a tool, such as Next.js.</p>
+</dialog>
+<style is:global>
+  #palette { width: min(38rem, calc(100vw - 2rem)); max-height: min(34rem, 78dvh); margin: 12vh auto auto; border: 0; padding: 0; border-radius: 18px; background: #1b1612; color: #fff8ee; box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 40px 120px rgb(0 0 0 / .55); overflow: hidden; }
+  #palette[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  #palette::backdrop { background: rgb(20 12 6 / .6); }
+  #palette .field { display: flex; align-items: center; gap: .75rem; padding: 0 1.25rem; border-bottom: 1px solid #3a3129; color: #b8ac9c; }
+  #palette input { flex: 1; min-width: 0; height: 3.75rem; background: none; border: 0; outline: 0; color: #fff8ee; font-size: 1.125rem; }
+  #palette input::placeholder { color: #a89c8d; }
+  #palette ul { overflow-y: auto; padding: .5rem; overscroll-behavior: contain; scroll-padding: .5rem; }
+  #palette a { display: flex; align-items: center; gap: .875rem; min-height: 2.875rem; padding-inline: .75rem; border-radius: 11px; text-decoration: none; }
+  #palette i { width: 1.125rem; height: 1.125rem; border-radius: 6px; flex: none; box-shadow: 0 0 0 1px rgb(255 255 255 / .18); }
+  #palette i.plain { background: #3a3129; }
+  #palette b { font-weight: 600; }
+  #palette span { margin-left: auto; color: #b8ac9c; font-size: .875rem; }
+  #palette [aria-selected='true'] a { background: #fbd09a; color: #1b1612; }
+  #palette [aria-selected='true'] span { color: #54432f; }
+  #palette .none { padding: 1.5rem; color: #b8ac9c; }
+</style>

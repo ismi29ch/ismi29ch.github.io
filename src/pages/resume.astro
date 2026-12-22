@@ -1,0 +1,108 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import sheet from '../assets/resume.webp';
+import portrait from '../assets/portrait.png';
+import Copy from '../components/Copy.astro';
+import { site } from '../data/site.js';
+const schema = [{ '@type': 'ProfilePage', url: `${site.url}/resume/`, name: `Resume of ${site.name}`, mainEntity: { '@id': `${site.url}/#me` } }];
+---
+<Base title="Resume" image="resume" type="profile" description="The one-page resume of Muhammad Ismail, lead full-stack and AI engineer. Six years across TypeScript, Node.js, React and Next.js. Read it here or download the PDF." schema={schema}>
+  <section class="doc">
+    <div class="page wrap">
+      <div class="side">
+        <header>
+          <Image src={portrait} alt="" width={240} loading="eager" />
+          <div><h1>{site.name}<span class="sr">, resume</span></h1><p>Lead Software Engineer, full-stack and AI</p></div>
+        </header>
+        <dl>
+          <div><dt>Current role</dt><dd>Studio Shoku, since Oct 2024</dd></div>
+          <div><dt>Experience</dt><dd>Six years</dd></div>
+          <div><dt>Location</dt><dd>Lahore, Pakistan (UTC+5), remote</dd></div>
+          <div><dt>Education</dt><dd>BS Software Engineering, COMSATS University Lahore</dd></div>
+          <div><dt>Email</dt><dd><Copy value={site.email} label="Copy email address" done="Email address copied">{site.email}</Copy></dd></div>
+          <div><dt>Phone</dt><dd><a href={`tel:${site.phone.replaceAll(' ', '')}`}>{site.phone}</a></dd></div>
+        </dl>
+        <div class="go">
+          <Button href={site.resume} download icon="down">Download PDF</Button>
+          <button type="button" class="tool" data-read aria-haspopup="dialog"><Icon name="expand" size={20} />Full screen</button>
+        </div>
+      </div>
+      <button type="button" class="view" data-read aria-haspopup="dialog" aria-label="Open the resume full screen">
+        <Image src={sheet} alt="One-page resume. Summary, skills, then work at Studio Shoku, Arbisoft, AISight and Auto City Group, and a software engineering degree from COMSATS University Lahore. The PDF has selectable text." widths={[720, 1100, 1985]} sizes="(max-width: 900px) 94vw, 60vw" loading="eager" fetchpriority="high" quality={86} />
+      </button>
+    </div>
+  </section>
+  <dialog id="reader" aria-label="Resume, full screen">
+    <div class="grab" aria-hidden="true"></div>
+    <header>
+      <button type="button" data-r="close" aria-label="Close"><Icon name="close" /></button>
+      <p>Resume</p>
+      <div class="size" role="group" aria-label="Page size"><button type="button" data-r="out" aria-label="Smaller"><Icon name="minus" size={18} /></button><output>100%</output><button type="button" data-r="in" aria-label="Larger"><Icon name="plus" size={18} /></button></div>
+      <a href={site.resume} target="_blank" rel="noopener" class="tab" aria-label="Open the PDF in a new tab"><Icon name="arrow" size={18} /></a>
+      <a href={site.resume} download aria-label="Download PDF"><Icon name="down" size={18} /></a>
+    </header>
+    <div class="desk" tabindex="0" role="region" aria-label="Resume page"><Image src={sheet} alt="Muhammad Ismail, one-page resume" widths={[1100, 1985]} sizes="(max-width: 900px) 200vw, 1985px" loading="eager" fetchpriority="low" quality={88} draggable="false" /></div>
+  </dialog>
+</Base>
+<script>
+  import { dragDown } from '../scripts/sheet.js';
+  const dlg = document.querySelector('#reader'), desk = dlg.querySelector('.desk'), page = desk.querySelector('img'), out = dlg.querySelector('output');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, STEPS = [1, 1.35, 1.8, 2.4, 3.2];
+  let k = 0, held = null, moved = false;
+  // Grow around a point, so the line you tapped stays under your finger.
+  const size = (n, x = desk.clientWidth / 2, y = desk.clientHeight / 2) => {
+    k = Math.min(Math.max(n, 0), STEPS.length - 1);
+    const a = page.getBoundingClientRect(), b = desk.getBoundingClientRect(), fx = (x + b.left - a.left) / a.width, fy = (y + b.top - a.top) / a.height;
+    page.style.setProperty('--k', STEPS[k]);
+    const c = page.getBoundingClientRect();
+    desk.scrollLeft += c.left + fx * c.width - (x + b.left); desk.scrollTop += c.top + fy * c.height - (y + b.top);
+    out.textContent = `${Math.round(STEPS[k] * 100)}%`; desk.classList.toggle('big', k > 0);
+    dlg.querySelector('[data-r=out]').disabled = !k; dlg.querySelector('[data-r=in]').disabled = k === STEPS.length - 1;
+  };
+  const close = () => { if (history.state?.reader) history.back(); else dlg.close(); };
+  document.querySelectorAll('[data-read]').forEach((b) => b.addEventListener('click', () => {
+    dlg.showModal(); size(0); desk.scrollTo(0, 0); desk.focus({ preventScroll: true });
+    history.pushState({ reader: true }, ''); // the phone's back gesture closes the reader, not the page
+  }));
+  addEventListener('popstate', () => { if (dlg.open) dlg.close(); });
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  dlg.addEventListener('click', (e) => { const r = e.target.closest('[data-r]')?.dataset.r; if (r === 'close') close(); if (r === 'in') size(k + 1); if (r === 'out') size(k - 1); });
+  dlg.addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey) return; if (e.key === '+' || e.key === '=') size(k + 1); if (e.key === '-') size(k - 1); });
+  // Mouse: drag to move, click to zoom. Touch scrolls natively and a tap zooms.
+  desk.addEventListener('pointerdown', (e) => { moved = false; if (e.pointerType === 'mouse' && !e.button) held = { x: e.clientX, y: e.clientY, l: desk.scrollLeft, t: desk.scrollTop }; });
+  addEventListener('pointermove', (e) => { if (!held) return; const dx = e.clientX - held.x, dy = e.clientY - held.y; if (Math.hypot(dx, dy) > 5) moved = true; desk.scrollTo(held.l - dx, held.t - dy); });
+  addEventListener('pointerup', () => { held = null; });
+  page.addEventListener('click', (e) => { const b = desk.getBoundingClientRect(); if (!moved) size(k ? 0 : (innerWidth < 900 ? 3 : 2), e.clientX - b.left, e.clientY - b.top); });
+  dragDown(dlg, close);
+</script>
+<style>
+  .doc { background: #efeae2; --bg: #efeae2; --soft: #5c544b; --line: #d5cdc1; }
+  .page { display: grid; grid-template-columns: minmax(0, 23.5rem) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); padding-block: 7.5rem clamp(4rem, 8vw, 7rem); align-items: start; }
+  .side { position: sticky; top: 7.5rem; }
+  header { display: flex; align-items: center; gap: 1.125rem; } header :global(img) { flex: none; width: 5.5rem; height: 5.5rem; object-fit: cover; object-position: 50% 12%; border-radius: 50%; background: #fbd09a; }
+  h1 { font-size: 1.75rem; font-weight: 680; font-stretch: 100%; letter-spacing: -.03em; line-height: 1.1; } header p { margin-top: .375rem; color: var(--soft); line-height: 1.35; }
+  dl { margin-block: 1.75rem; border-top: 1px solid var(--line); } dl div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding-block: .75rem; border-bottom: 1px solid var(--line); line-height: 1.4; } dt { color: var(--soft); } dd { font-weight: 560; min-width: 0; } dd a { text-decoration: none; } dd :global(.copy), dd a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-block: -.75rem; } dd :global(.copy) { font-weight: inherit; }
+  .go { display: flex; flex-wrap: wrap; gap: .625rem; } .go :global(.btn) { flex: 1; justify-content: space-between; }
+  .tool :global(svg) { flex: none; }
+  .tool { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.25rem; padding-inline: 1.125rem; border-radius: 14px; box-shadow: inset 0 0 0 1.5px #b9afa1; font-weight: 600; white-space: nowrap; transition: background-color .15s; } @media (hover: hover) { .tool:hover { background: #e2dbd0; } }
+  .view { display: block; width: 100%; padding: 0; cursor: zoom-in; background: #fff; border-radius: 3px; box-shadow: 0 0 0 1px rgb(60 45 25 / .08), 0 2px 6px rgb(60 45 25 / .08), 0 24px 60px -20px rgb(60 45 25 / .28); } .view :global(img) { width: 100%; } .view:focus-visible { outline-offset: 6px; }
+  @media (max-width: 900px) {
+    .page { grid-template-columns: minmax(0, 1fr); padding-top: var(--clear); gap: 1.75rem; } .side { position: static; } header :global(img) { width: 4.75rem; height: 4.75rem; } h1 { font-size: 1.625rem; }
+  }
+
+  #reader { position: fixed; inset: 0; margin: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: #2a251f; color: #fff8ee; overflow: hidden; translate: 0 104%; transition: translate .3s cubic-bezier(.4, 0, 1, 1), display .3s allow-discrete, overlay .3s allow-discrete; }
+  #reader[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr); translate: 0 0; transition: translate .42s cubic-bezier(.2, 0, 0, 1), display .42s allow-discrete, overlay .42s allow-discrete; } @starting-style { #reader[open] { translate: 0 104%; } }
+  #reader::backdrop { background: rgb(20 12 6 / .62); }
+  .grab { display: none; background: #1b1612; }
+  #reader header { display: flex; align-items: center; gap: .375rem; padding: .625rem; background: #1b1612; } #reader header p { margin: 0 auto 0 .5rem; color: inherit; font-weight: 640; }
+  #reader header button, #reader header > a { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 10px; color: #d9cebf; transition: background-color .15s, color .15s; } #reader button:disabled { opacity: .35; } #reader header > a:last-child { background: #fbd09a; color: #1b1612; }
+  .size { display: flex; align-items: center; background: #0f0c09; border-radius: 10px; margin-right: .375rem; } output { min-width: 3.25rem; text-align: center; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+  #reader :focus-visible { outline-color: #ffb773; outline-offset: -3px; } @media (hover: hover) { #reader header button:not(:disabled):hover, #reader header > a:not(:last-child):hover { background: #3a3129; color: #fff8ee; } }
+  .desk { grid-row: 3; overflow: auto; overscroll-behavior: contain; padding: clamp(.75rem, 2.5vw, 2.5rem); display: grid; } .desk :global(img) { --k: 1; display: block; width: calc(min(100%, 62rem) * var(--k)); max-width: none; height: auto; margin: 0 auto; background: #fff; border-radius: 3px; box-shadow: 0 24px 60px -12px rgb(0 0 0 / .55); cursor: zoom-in; user-select: none; } .desk.big :global(img) { cursor: grab; } .desk.big:active :global(img) { cursor: grabbing; }
+  @media (max-width: 900px) { #reader { height: calc(100dvh - .75rem); top: .75rem; border-radius: 22px 22px 0 0; } .grab { display: block; height: 1.375rem; touch-action: none; } .grab::after { content: ''; display: block; width: 2.75rem; height: .3125rem; border-radius: 9px; background: #6d6154; margin: 0 auto; translate: 0 .625rem; } #reader header { padding-top: .25rem; touch-action: none; } }
+  @media (max-width: 480px) { #reader .tab { display: none; } }
+  @media (max-width: 400px) { dl div { grid-template-columns: 5.75rem 1fr; gap: .75rem; } .go :global(.btn) { padding-left: 1.125rem; } }
+</style>

@@ -1,0 +1,12 @@
+---
+import Icon from './Icon.astro';
+const { value, label, done = 'Copied' } = Astro.props;
+---
+<button type="button" class="copy" data-copy={value} data-done={done}><slot /><span class="sr">{label}</span><i><Icon name="copy" size={18} /><Icon name="check" size={18} /></i></button>
+<style>
+  .copy { display: inline-flex; align-items: center; gap: .625rem; min-height: 2.75rem; }
+  i { display: grid; }
+  i :global(svg) { grid-area: 1 / 1; transition: opacity .15s, scale .2s var(--out); }
+  i :global(svg:last-child), .copy:global(.ok) i :global(svg:first-child) { opacity: 0; scale: .5; }
+  .copy:global(.ok) i :global(svg:last-child) { opacity: 1; scale: 1; }
+</style>

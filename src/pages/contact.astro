@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import Wins from '../components/Wins.astro';
+import Copy from '../components/Copy.astro';
+import portrait from '../assets/portrait.png';
+import { site } from '../data/site.js';
+// Set PUBLIC_CONTACT_API at build time. Without it the form opens the visitor's email app, already filled in.
+const api = import.meta.env.PUBLIC_CONTACT_API || (import.meta.env.DEV ? '/api/contact' : '');
+const topics = ['A project', 'A role', 'Just hello'];
+---
+<Base title="Contact" image="contact" description="Write to Muhammad Ismail about a project, a role or a system that needs untangling. The letter goes straight to his inbox." footer={false}>
+  <section class="page wrap">
+    <div class="side">
+      <h1 class="big">Write me a letter</h1>
+      <p class="lead">Tell me what you are building, or what is tangled. I read every one myself.</p>
+      <ul class="else">
+        <li><Copy value={site.email} label="Copy email address" done="Email address copied">{site.email}</Copy></li>
+        <li><a class="link" href={`tel:${site.phone.replaceAll(' ', '')}`}>{site.phone}</a></li>
+        <li><a class="link" href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a class="link" href={site.github} target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
+      <p class="soft small">It is <time data-clock>--:--</time> in Lahore, UTC+5.</p>
+    </div>
+
+    <div class="desk">
+      <form class="sheet themed" novalidate data-api={api} data-to={site.email}>
+        <div class="stamp" aria-hidden="true"><div><Image src={portrait} alt="" width={260} loading="eager" /><span>Lahore</span></div><svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="54" /><circle cx="60" cy="60" r="38" /><path d="M-40 48q12-8 24 0t24 0 24 0 24 0 24 0 24 0M-40 62q12-8 24 0t24 0 24 0 24 0 24 0 24 0M-40 76q12-8 24 0t24 0 24 0 24 0 24 0 24 0" /></svg></div>
+        <fieldset><legend>This is about</legend><div class="topics">{topics.map((t, i) => <label><input type="radio" name="topic" value={t} checked={i === 0} /><span>{t}</span></label>)}</div></fieldset>
+        <div class="f letter"><label for="message">Dear Ismail,</label><textarea id="message" name="message" rows="6" required minlength="10" maxlength="5000" aria-describedby="e-message" placeholder="We are building…"></textarea><p class="err" id="e-message"></p></div>
+        <div class="two">
+          <div class="f"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required maxlength="80" aria-describedby="e-name" /><p class="err" id="e-name"></p></div>
+          <div class="f"><label for="email">Email to reply to</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="200" aria-describedby="e-email" /><p class="err" id="e-email"></p></div>
+        </div>
+        <div class="trap" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <div class="send"><Button type="submit" icon="mail">Send the letter</Button><p class="small soft">Used only to reply to you.</p></div>
+        <div class="fail" role="alert" hidden><p></p><a class="link">Send it from your email app</a></div>
+      </form>
+      <div class="sent" hidden tabindex="-1"><h2 class="big">It is on its way</h2><p class="lead">Thank you, <b></b>. I will reply to <span></span>.</p><button type="button" class="link">Write another</button></div>
+    </div>
+  </section>
+  <Wins title="What I bring with me" />
+</Base>
+<script>
+  const form = document.querySelector('.sheet'), sent = document.querySelector('.sent'), fail = form.querySelector('.fail'), btn = form.querySelector('[type=submit]');
+  const label = btn.querySelector('span'), idle = label.textContent;
+  const fields = ['message', 'name', 'email'].map((n) => form.elements[n]);
+  const say = {
+    message: (v) => (v.trim().length < 10 ? 'Write a little more, so I can help.' : ''),
+    name: (v) => (v.trim() ? '' : 'Add your name.'),
+    email: (v, el) => (!v.trim() ? 'Add your email, so I can reply.' : el.validity.typeMismatch || !/\.[^\s.]{2,}$/.test(v.trim()) ? 'Check the email address.' : ''),
+  };
+  let opened = performance.now();
+  const flag = (el, text) => { document.getElementById(`e-${el.name}`).textContent = text; el.toggleAttribute('aria-invalid', !!text); if (text) el.setAttribute('aria-invalid', 'true'); return !text; };
+  const check = (el) => flag(el, say[el.name](el.value, el));
+  // Judge a field once the visitor leaves it, then clear the message as they fix it.
+  fields.forEach((el) => {
+    el.addEventListener('blur', () => { if (el.value) check(el); });
+    el.addEventListener('input', () => { if (el.hasAttribute('aria-invalid')) check(el); });
+  });
+  const mailto = (d) => `mailto:${form.dataset.to}?subject=${encodeURIComponent(`${d.topic}: ${d.name}`)}&body=${encodeURIComponent(`${d.message}\n\n${d.name}`)}`;
+  const trouble = (text, d) => { fail.hidden = false; fail.querySelector('p').textContent = text; fail.querySelector('a').href = mailto(d); };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (btn.disabled) return;
+    const bad = fields.filter((el) => !check(el));
+    if (bad.length) return bad[0].focus();
+    const d = Object.fromEntries(new FormData(form));
+    fail.hidden = true;
+    if (!form.dataset.api) { location.href = mailto(d); return trouble('Your email app should open with the letter in it.', d); }
+    btn.disabled = true; label.textContent = 'Sending';
+    try {
+      const res = await fetch(form.dataset.api, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...d, took: Math.round(performance.now() - opened) }), signal: AbortSignal.timeout(15000) });
+      const out = await res.json().catch(() => ({}));
+      if (res.status === 422 && out.errors) { fields.filter((el) => out.errors[el.name]).forEach((el, i) => { flag(el, out.errors[el.name]); if (!i) el.focus(); }); return; }
+      if (!res.ok) return trouble(`${out.error ?? 'The letter did not go out.'} Your words are still here.`, d);
+      sent.querySelector('b').textContent = d.name; sent.querySelector('p span').textContent = d.email;
+      form.classList.add('gone');
+      setTimeout(() => { form.hidden = true; sent.hidden = false; sent.focus(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900);
+    } catch { trouble('The letter did not go out. Your words are still here.', d); }
+    finally { btn.disabled = false; label.textContent = idle; }
+  });
+  sent.querySelector('button').addEventListener('click', () => { form.reset(); form.classList.remove('gone'); form.hidden = false; sent.hidden = true; opened = performance.now(); fields[0].focus(); });
+</script>
+<style>
+  .page { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2.5rem, 6vw, 7rem); align-items: center; padding-block: clamp(6rem, 14vh, 9rem) clamp(3rem, 6vw, 5rem); }
+  h1 { font-size: clamp(3.25rem, 8vw, 8.5rem); letter-spacing: -.055em; line-height: .9; } .side .lead { margin-top: 1.75rem; max-width: 27rem; }
+  .else { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.75rem; margin-block: 2.5rem 1rem; font-weight: 580; }
+  time { font-variant-numeric: tabular-nums; }
+
+  .desk { perspective: 1400px; }
+  .sheet { --bg: #fffaf0; position: relative; background: var(--bg); padding: clamp(1.5rem, 3.4vw, 3.25rem); border-radius: 6px; box-shadow: var(--shadow); transform-origin: 50% 100%; }
+  fieldset { border: 0; padding: 0; min-width: 0; max-width: calc(100% - 9rem); } legend, .two label { font-weight: 580; padding: 0; }
+  .topics { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; } .topics label { position: relative; } .topics input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; margin: 0; }
+  .topics span { display: grid; place-items: center; min-height: 2.75rem; padding-inline: 1rem; border-radius: 10px; background: var(--lift); font-weight: 560; transition: background-color .15s, color .15s; } .topics :checked + span { background: var(--ink); color: var(--bg); } .topics :focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .letter { margin-top: clamp(2rem, 4vw, 3rem); } .letter label { font: 420 clamp(1.75rem, 2.6vw, 2.375rem)/1.2 var(--serif); letter-spacing: -.02em; }
+  textarea { width: 100%; display: block; margin-top: .5rem; border: 0; resize: none; field-sizing: content; min-height: 15rem; max-height: 27.5rem; padding: 0; font: 400 1.25rem/2.5rem var(--serif); background: repeating-linear-gradient(#0000 0 calc(2.5rem - 1px), #cdbfa6 calc(2.5rem - 1px) 2.5rem) local; border-radius: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.75rem; }
+  .two input { width: 100%; height: 3rem; border: 0; border-bottom: 2px solid #8a7a62; background: none; font-size: 1.125rem; padding: 0; border-radius: 0; transition: border-color .15s; } .two input:hover { border-color: var(--ink); }
+  textarea:focus-visible, .two input:focus-visible { outline: none; } .two input:focus { border-color: var(--accent); box-shadow: 0 2px 0 var(--accent); } textarea:focus-visible { box-shadow: -1.125rem 0 0 -1rem var(--accent), -1rem 0 0 -.875rem var(--accent); outline: 2px solid var(--accent); outline-offset: .625rem; }
+  ::placeholder { color: #766a57; opacity: 1; } [aria-invalid='true'] { border-color: #b3210f !important; } .err { color: #a81c0b; font-size: .9375rem; min-height: 1.5rem; margin-top: .25rem; font-weight: 540; }
+  .trap { position: absolute; left: -200vw; } .send { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1rem; }
+  .fail { margin-top: 1.25rem; background: #ffe4dc; color: #5f1206; padding: 1rem 1.25rem; border-radius: 10px; font-weight: 540; } .fail a { display: inline-block; margin-top: .5rem; }
+
+  .stamp { position: absolute; right: clamp(1rem, 2.6vw, 2.5rem); top: clamp(1.25rem, 2.6vw, 2.5rem); width: 6.75rem; rotate: 4deg; filter: drop-shadow(0 1px 2px rgb(20 12 4 / .3)); }
+  .stamp > div { background: radial-gradient(circle at 5px 5px, #0000 3px, #fff 3.3px) -5px -5px / 10px 10px; padding: 9px; } .stamp > div :global(img) { width: 100%; background: #fbd09a; padding-top: 4px; } .stamp span { display: block; background: var(--accent); color: #fff; font-weight: 760; font-size: .8125rem; text-align: center; padding-bottom: .25rem; }
+  .stamp svg { position: absolute; width: 6rem; left: -3.25rem; top: 2.75rem; rotate: -14deg; overflow: visible; opacity: 0; } .stamp svg * { stroke: #1b1612; stroke-width: 2.5; }
+  .gone .stamp svg { opacity: .8; }
+  .sent h2 { max-width: 9ch; } .sent:focus { outline: none; } .sent p { margin-block: 1.5rem; } .sent button { font-weight: 600; min-height: 2.75rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .gone { animation: away .55s .35s cubic-bezier(.5, 0, .8, .4) both; pointer-events: none; } @keyframes away { 30% { transform: rotateX(28deg) scale(.86); opacity: 1; } to { transform: translate(30vw, -90vh) rotate(16deg) scale(.4); opacity: 0; } }
+    .gone .stamp svg { animation: ink .22s var(--out) both; } @keyframes ink { from { opacity: 0; scale: 1.7; } }
+    .sheet:not(.gone) { animation: lay .7s var(--out) both; } @keyframes lay { from { transform: translateY(3rem) rotate(1.5deg); opacity: 0; } }
+  }
+  @media (max-width: 900px) { .page { grid-template-columns: minmax(0, 1fr); padding-top: var(--clear); padding-bottom: 8.5rem; } h1 { font-size: 16.5vw; } .else { margin-top: 1.5rem; } }
+  @media (max-width: 480px) { .two { grid-template-columns: 1fr; gap: .75rem; } .stamp { width: 5rem; } fieldset { max-width: calc(100% - 5.25rem); } .sheet { margin-inline: -.5rem; } }
+</style>

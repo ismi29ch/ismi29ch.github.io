@@ -1,0 +1,11 @@
+---
+import { Image } from 'astro:assets';
+import { shot } from '../data/projects.js';
+const { slug, alt = '', ...rest } = Astro.props;
+const src = shot(slug, 'm');
+---
+{src && <div class="phone" {...rest}><Image src={src} alt={alt} widths={[280, 420, 720]} sizes="(max-width: 900px) 40vw, 18vw" quality={78} /></div>}
+<style>
+  .phone { border-radius: clamp(20px, 2.6vw, 34px); padding: clamp(5px, .6vw, 9px); background: #171412; box-shadow: var(--shadow); }
+  .phone :global(img) { width: 100%; border-radius: clamp(15px, 2.1vw, 26px); }
+</style>

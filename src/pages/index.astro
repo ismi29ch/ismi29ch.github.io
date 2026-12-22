@@ -1,0 +1,200 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import Window from '../components/Window.astro';
+import Phone from '../components/Phone.astro';
+import resume from '../assets/resume.webp';
+import Wins from '../components/Wins.astro';
+import Face from '../components/Face.astro';
+import { projects, bySlug, shot } from '../data/projects.js';
+import { site, jobs } from '../data/site.js';
+
+const comps = { townpost: 'bleed', greenhomes: 'under', pixeledu: 'pair left', 'arch-te': 'bleed', titan: 'under', talentinfusion: 'bleed', albahr: 'pair', shapemorfi: 'under' };
+const panels = Object.keys(comps).map(bySlug);
+const rest = projects.filter((p) => !p.featured);
+const months = [26, 28, 18, 5];
+const first = [...'Muhammad'], last = [...'Ismail'];
+const host = (p) => p.url && new URL(p.url).host;
+---
+<Base title={site.name} type="profile" description="Muhammad Ismail is a lead full-stack and AI engineer in Lahore. He takes products end to end, from architecture to interface, and leads teams of up to 10.">
+  <section class="hero">
+    <h1 aria-label={site.name}>
+      <span data-stretch aria-hidden="true">{first.map((c, i) => <i style={`--i:${i}`}>{c}</i>)}</span>
+      <span data-stretch aria-hidden="true">{last.map((c, i) => <i style={`--i:${i + 8}`}>{c}</i>)}</span>
+    </h1>
+    <div class="me"><Face priority sizes="(max-width: 720px) 104vw, 47vw" /></div>
+    <div class="sheet"><div class="intro">
+      <p class="lead"><strong>Lead full-stack and AI engineer.</strong> I take products end to end: the architecture, the backend, the interface, and the team that ships them.</p>
+      <div class="go"><Button href="/contact/" icon="mail">Write to me</Button><a class="link" href="/work/">See 18 projects</a></div>
+    </div>
+    <dl class="facts">
+      <div><dt>Now</dt><dd>Leading at Studio Shoku</dd></div>
+      <div><dt>Team</dt><dd>Up to 10 engineers</dd></div>
+      <div><dt>Shipping since</dt><dd>2020</dd></div>
+      <div><dt>Lahore</dt><dd><time data-clock>--:--</time>, working remotely</dd></div>
+    </dl></div>
+  </section>
+
+  <section class="story themed" data-name="What I do">
+    <div class="wrap">
+      <p class="rise">I led <a href="/work/townpost/"><Image src={shot('townpost', 'd')} alt="" width={240} />TownPost</a> off Drupal with millions of records in tow. I gave the school screens at <a href="/work/pixeledu/"><Image src={shot('pixeledu', 'd')} alt="" width={240} />PixelEdu</a> assistants that answer questions. I built <a href="/work/albahr/"><Image src={shot('albahr', 'd')} alt="" width={240} />Al Bahr</a> a shop, and the till behind it.</p>
+      <p class="lead soft rise">I care about both ends of that work. The pipeline has to be right, and the page has to feel right.</p>
+    </div>
+  </section>
+
+  <section class="panels" aria-label="Selected projects">
+    {panels.map((p) => {
+      const t = p.theme, pos = p.slug === 'albahr' && bySlug('albahr-pos');
+      return (
+        <article class={`panel themed ${comps[p.slug]}`} data-voice={p.voice} style={`--bg:${t.bg};--ink:${t.ink};--accent:${t.accent};--on:${t.on};--pop:${t.pop};--n:${p.name.length}`}>
+          <div class="text">
+            <p class="kind">{p.kind}</p>
+            <h2 class="voice"><a href={`/work/${p.slug}/`} data-morph={p.slug}>{p.name}</a></h2>
+            <p class="lead">{p.line}</p>
+            <div class="go">
+              <Button href={`/work/${p.slug}/`} data-morph={p.slug}>Read the story</Button>
+              {pos ? <a class="link" href="/work/albahr-pos/">See the till</a> : <a class="link" href={p.url} target="_blank" rel="noopener" data-browse={p.slug}>Open it here</a>}
+            </div>
+          </div>
+          <div class="art">
+            <Window slug={p.slug} alt={p.alt} host={host(p)} />
+            {pos ? <Window slug="albahr-pos" alt={pos.alt} host="Private admin" sizes="(max-width: 900px) 80vw, 34vw" />
+              : p.slug === 'pixeledu' ? <Window slug="pixeledu" kind="2" alt="PixelEdu assistant offering to show content or set up an emergency alert" host="Assistant" sizes="(max-width: 900px) 80vw, 34vw" />
+              : <Phone slug={p.slug} alt="" />}
+          </div>
+        </article>
+      );
+    })}
+  </section>
+
+  <section class="rest wrap themed">
+    <h2 class="big rise">And nine more</h2>
+    <ul data-rows>
+      {rest.map((p) => (
+        <li data-row={p.slug} style={`--c:${p.theme.bg};--k:${p.theme.ink}`}>
+          <a href={`/work/${p.slug}/`}>
+            <Image src={shot(p.slug, 'd')} alt="" width={200} height={125} />
+            <b>{p.name}</b><span>{p.kind}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="peek" aria-hidden="true">{rest.map((p) => <Image src={shot(p.slug, 'd')} alt="" width={720} data-peek={p.slug} />)}</div>
+  </section>
+
+  <Wins title="Numbers I am proud of" />
+
+  <section class="years">
+    <div class="wrap">
+      <h2 class="big rise">Four teams since 2020</h2>
+      <ol>
+        {jobs.map((j, i) => (
+          <li style={`--m:${months[i]}`}><span class="len" aria-hidden="true"></span><h3>{j.at}</h3><p>{j.role}</p><p class="soft small">{j.from} to {j.to.toLowerCase() === 'now' ? 'now' : j.to}</p></li>
+        ))}
+      </ol>
+      <a class="link lead" href="/about/">More about me</a>
+    </div>
+  </section>
+
+  <section class="cv themed">
+    <div class="wrap">
+      <div class="say"><h2 class="big">All of it on one page</h2><p class="lead">My resume, kept short enough to read before a meeting.</p>
+        <div class="go"><Button href={site.resume} download icon="down">Download PDF</Button><a class="link" href="/resume/">Read it here</a></div></div>
+      <a class="paper" href="/resume/" tabindex="-1" aria-hidden="true"><Image src={resume} alt="" widths={[480, 800, 1200]} sizes="(max-width: 900px) 84vw, 42vw" /></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hero: a magazine cover. The name runs across the page and the head stands in front of it. */
+  .hero { --h: clamp(36rem, 100svh, min(68rem, 92vw)); --fs: min(13.2vw, 15rem, 24svh); --pw: min(56vw, (var(--h) - 5.5rem - var(--fs) * .8) / .845); position: relative; height: var(--h); display: grid; grid-template-columns: 1fr 1fr; align-items: end; padding: 0 var(--pad) clamp(1.75rem, 4vh, 3rem); overflow: clip; }
+  h1 { position: absolute; inset: auto var(--pad) calc(var(--pw) * .845); display: flex; justify-content: space-between; font-size: var(--fs); line-height: .8; letter-spacing: -.03em; font-weight: 860; white-space: nowrap; color: var(--accent); }
+  h1 span:first-child { --w: 62%; } h1 span:last-child { --w: 74%; }
+  h1 i { font-style: normal; display: inline-block; --near: 0; font-stretch: calc(var(--w) + var(--near) * 14%); transition: font-stretch .35s var(--out); }
+  .me { position: absolute; left: 53%; bottom: -.5rem; width: var(--pw); translate: -50% 0; pointer-events: none; }
+  .sheet { display: contents; }
+  .intro { max-width: 23rem; position: relative; }
+  .intro strong { font-weight: 700; }
+  .go { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.75rem; }
+  .facts { justify-self: end; display: grid; gap: .75rem; width: min(15rem, 100%); position: relative; }
+  .facts div { border-top: 2px solid var(--ink); padding-top: .5rem; }
+  dt { font-size: .875rem; color: var(--soft); } dd { font-weight: 620; } time { font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: no-preference) {
+    h1 i { animation: letter .9s calc(var(--i) * 28ms) var(--out) both; }
+    @keyframes letter { from { transform: translateY(45%) scaleY(1.5); opacity: 0; } }
+    .me { animation: me 1s .15s var(--out) both; } @keyframes me { from { transform: translateY(9%); opacity: 0; } }
+  }
+  @media (min-width: 721px) and (max-width: 1080px) { .hero { --pw: 50vw; --h: calc(5.5rem + var(--fs) * .8 + var(--pw) * .845); } .me { left: 54%; } .intro { max-width: 14rem; } .intro .lead { font-size: 1.0625rem; } .facts { width: 9rem; } .facts div:nth-child(n + 3) { display: none; } }
+
+  @media (min-width: 1081px) and (max-width: 1400px) { .intro { max-width: 18rem; } .facts { width: 12rem; } }
+
+  .story { background: var(--paper); padding-block: clamp(6rem, 13vw, 12rem); --bg: #fff8ee; }
+  .story p:first-child { font-size: clamp(1.875rem, 5vw, 4.75rem); font-weight: 640; line-height: 1.12; letter-spacing: -.04em; max-width: 74rem; text-wrap: balance; }
+  .story a { text-decoration: none; white-space: nowrap; color: var(--pop); }
+  .story a :global(img) { display: inline-block; vertical-align: -.1em; width: 1.75em; height: .86em; object-fit: cover; object-position: 50% 0; border-radius: .2em; margin-right: .16em; transition: width .4s var(--out); }
+  @media (hover: hover) { .story a:hover :global(img) { width: 2.6em; } }
+  .story .lead { margin-top: 2.5rem; max-width: 34rem; }
+
+  /* Panels: each project keeps its own colour and stacks over the last. */
+  .panels { background: var(--paper); }
+  .panel { background: var(--bg); color: var(--ink); min-height: 100svh; display: grid; gap: clamp(2rem, 4vw, 4.5rem); padding: clamp(5rem, 9vh, 7rem) var(--pad) clamp(3rem, 7vh, 5rem); align-items: center; overflow: clip; border-radius: clamp(24px, 3vw, 44px) clamp(24px, 3vw, 44px) 0 0; margin-top: -2.5rem; }
+  .panel:first-child { margin-top: 0; }
+  .panel h2 { font-size: min(7rem, 82vw / (var(--n) * var(--cw))); }
+  @media (min-width: 901px) { .bleed h2, .left h2, .pair h2 { font-size: min(6.5rem, 33vw / (var(--n) * var(--cw))); } .under h2 { font-size: min(9rem, 50vw / (var(--n) * var(--cw))); } }
+  .panel h2 a { text-decoration: none; }
+  .kind { font-weight: 620; margin-bottom: 1rem; color: var(--soft); }
+  .panel .lead { margin-top: 1.5rem; max-width: 30rem; }
+  .art { position: relative; min-width: 0; }
+  .art :global(.phone) { position: absolute; width: 23%; right: 4%; bottom: -7%; }
+  @media (min-width: 901px) {
+    .bleed { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .bleed .art { margin-right: calc(var(--pad) * -2.6); } .bleed .art :global(.phone) { right: 24%; width: 20%; bottom: -9%; }
+    .left { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .left .art { order: -1; }
+    .under { grid-template-rows: auto 1fr; padding-bottom: 0; align-items: end; }
+    .under .text { display: grid; grid-template-columns: 1.4fr 1fr; column-gap: 3rem; align-items: end; } .under .kind { grid-column: 1 / -1; } .under .lead { margin: 0; } .under h2 { grid-row: 2 / 4; } .under .go { grid-column: 2; }
+    .under .art { width: 82%; margin-inline: auto; height: 46svh; } .under .art :global(.phone) { bottom: auto; top: 16%; right: -7%; width: 19%; }
+    .pair:not(.left) { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); } .pair .art { padding: 0 0 17% 0; } .pair .art :global(.win:last-child) { position: absolute; width: 58%; right: -3%; bottom: -2%; } .pair .art :global(.win:first-child) { width: 86%; }
+  }
+  /* A card scrolls to its own end, holds there, and the next one slides over it. site.js measures --h; without it cards simply scroll. */
+  .panel { position: sticky; top: min(0px, 100svh - var(--h, 999rem)); }
+  @media (min-width: 901px) and (min-height: 700px) { .panel { height: 100svh; } }
+  @media (max-width: 900px) { .panel { min-height: 0; align-content: start; padding-top: 4rem; padding-bottom: 6.5rem; } .pair .art { display: grid; gap: 1.25rem; } .pair .art :global(.win:last-child) { width: 86%; justify-self: end; margin-top: -3rem; } }
+
+  .rest { padding-block: clamp(6rem, 12vw, 11rem); max-width: none; background: var(--paper); --bg: #fff8ee; position: relative; z-index: 1; }
+  .rest ul { margin-top: clamp(2.5rem, 5vw, 4.5rem); }
+  .rest li { border-top: 1px solid var(--line); } .rest li:last-child { border-bottom: 1px solid var(--line); }
+  .rest li a { display: flex; align-items: center; gap: 1.25rem; padding: 1.125rem 0; text-decoration: none; transition: background-color .2s, color .2s, padding .35s var(--out); }
+  .rest li :global(img) { width: 4.5rem; height: 2.8rem; object-fit: cover; object-position: 50% 0; border-radius: 7px; flex: none; }
+  .rest b { font-size: clamp(1.375rem, 3.4vw, 3rem); font-weight: 720; letter-spacing: -.04em; line-height: 1.05; } .rest span { margin-left: auto; color: var(--soft); text-align: right; }
+  .peek { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .rest li :global(img) { display: none; }
+    .rest li a:hover { background: var(--c); color: var(--k); padding-inline: 1.5rem; } .rest li a:hover span { color: inherit; }
+    .peek { display: block; position: fixed; z-index: 30; left: 0; top: 0; width: 23rem; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; pointer-events: none; box-shadow: var(--shadow); opacity: 0; scale: .92; transition: opacity .18s, scale .25s var(--out); }
+    .peek.on { opacity: 1; scale: 1; } .peek :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; opacity: 0; transition: opacity .15s; } .peek :global(img.on) { opacity: 1; }
+  }
+  @media (max-width: 600px) { .rest li a { gap: .875rem; } .rest span { font-size: .875rem; max-width: 7rem; line-height: 1.3; } }
+
+  .years { padding-block: clamp(6rem, 12vw, 11rem); }
+  .years ol { display: flex; gap: .5rem; margin-block: clamp(3rem, 6vw, 5rem) 3rem; }
+  .years li { flex: var(--m) 1 0; min-width: 9.5rem; } .years li p { line-height: 1.35; margin-top: .25rem; padding-right: 1rem; }
+  .len { display: block; height: clamp(3.5rem, 8vw, 7rem); border-radius: 12px; background: var(--ink); margin-bottom: 1.25rem; } .years li:first-child .len { background: var(--pop); }
+  .years h3 { font-size: 1.375rem; }
+  .cv { --bg: #16213f; --ink: #fff8ee; --accent: #fbd09a; --on: #1b1612; background: var(--bg); color: var(--ink); overflow: clip; }
+  .cv .wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; height: clamp(34rem, 58vw, 46rem); }
+  .cv .lead { margin-top: 1.5rem; max-width: 26rem; }
+  .paper { align-self: start; margin-top: 5rem; rotate: 5deg; border-radius: 4px; overflow: hidden; box-shadow: 0 30px 80px -10px rgb(3 6 18 / .7); transition: translate .6s var(--out), rotate .6s var(--out); } .paper :global(img) { width: 100%; }
+  @media (hover: hover) { .paper:hover { translate: 0 -1.5rem; rotate: 2deg; } }
+  @media (max-width: 900px) { .cv .wrap { grid-template-columns: minmax(0, 1fr); height: auto; padding-top: 5rem; gap: 0; } .paper { height: 24rem; margin-top: 3.5rem; } }
+  @media (max-width: 720px) {
+    .years ol { flex-direction: column; gap: 1.5rem; } .years li { display: grid; grid-template-columns: 3.5rem 1fr; column-gap: 1.25rem; flex: none; } .len { grid-row: 1 / 5; height: calc(3rem + var(--m) * .22rem); margin: 0; }
+    .hero { display: block; height: auto; padding-top: 1.5rem; padding-bottom: 0; }
+    h1 { position: relative; inset: auto; display: grid; gap: .1em; font-size: 22.6vw; }
+    h1 span:last-child { --w: 100%; font-size: 1.2em; }
+    .me { position: relative; left: 0; bottom: 0; translate: none; width: calc(100% + var(--pad) * 2); margin: -17vw calc(var(--pad) * -1) -3.5rem; }
+    .sheet { display: block; position: relative; margin-inline: calc(var(--pad) * -1); padding: 2rem var(--pad) 3.5rem; background: var(--paper); border-radius: 28px 28px 0 0; }
+    .intro { max-width: none; } .facts { width: auto; grid-template-columns: 1fr 1fr; margin-top: 2.5rem; gap: 1.25rem 1rem; }
+    .story { padding-top: 3rem; }
+  }
+</style>

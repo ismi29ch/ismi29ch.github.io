@@ -1,0 +1,126 @@
+---
+import Base from '../../layouts/Base.astro';
+import Button from '../../components/Button.astro';
+import Icon from '../../components/Icon.astro';
+import Copy from '../../components/Copy.astro';
+import Scene from '../../components/Scene.astro';
+import Window from '../../components/Window.astro';
+import Phone from '../../components/Phone.astro';
+import { projects, shot } from '../../data/projects.js';
+import { site } from '../../data/site.js';
+
+export const getStaticPaths = () => projects.map((p, i) => ({ params: { slug: p.slug }, props: { p, next: projects[(i + 1) % projects.length] } }));
+const { p, next } = Astro.props;
+const host = p.url ? new URL(p.url).host.replace(/^www\./, '') : 'Private admin';
+const url = `${site.url}/work/${p.slug}/`;
+const film = shot(p.slug, 'full') ? 'full' : null;
+const inner = shot(p.slug, '2');
+const colours = [p.theme.bg, p.theme.ink, p.theme.accent, p.theme.pop].filter((c, i, a) => a.indexOf(c) === i);
+const share = [
+  ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`],
+  ['X', `https://x.com/intent/post?text=${encodeURIComponent(`${p.name}: ${p.line}`)}&url=${encodeURIComponent(url)}`],
+  ['WhatsApp', `https://wa.me/?text=${encodeURIComponent(`${p.name}: ${p.line} ${url}`)}`],
+];
+const schema = [
+  { '@type': 'CreativeWork', '@id': `${url}#work`, name: p.name, headline: p.line, description: p.about, url, image: `${site.url}/og/${p.slug}.jpg`, contributor: { '@id': `${site.url}/#me` }, keywords: [...p.stack, p.kind].join(', '), ...(p.url && { mainEntityOfPage: url, sameAs: p.url }) },
+  { '@type': 'BreadcrumbList', itemListElement: [['Work', `${site.url}/work/`], [p.name, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
+];
+---
+<Base title={`${p.name}, ${p.kind.toLowerCase()}`} description={`${p.line} ${p.about}`.slice(0, 158).replace(/\s+\S*$/, '') + '…'} image={p.slug} imageAlt={`${p.name}: ${p.line}`} theme={p.theme} schema={schema} type="article">
+  <article data-voice={p.voice} style={`--n:${Math.max(...p.name.split(' ').map((w) => w.length))};--l:${p.name.split(' ').length}`}>
+    <header class:list={['top', p.layout]}>
+      <div class="title">
+        <p class="kind"><a class="link" href="/work/">Work</a><span>{p.kind}</span></p>
+        <h1 class="voice">{p.name}</h1>
+        <p class="lead">{p.line}</p>
+        <div class="go">
+          {p.url && <Button href={p.url} target="_blank" rel="noopener" data-browse={p.slug} icon="eye">Open the site here</Button>}
+          <button type="button" class="share" data-share><Icon name="share" /><span>Share</span></button>
+        </div>
+      </div>
+      <Scene slug={p.slug} />
+    </header>
+
+    <section class="shots wrap" data-name="On screen">
+      <Window slug={p.slug} alt={p.alt} host={host} eager sizes="(max-width: 900px) 92vw, 80vw" style="view-transition-name:shot" />
+      <Phone slug={p.slug} alt={`${p.name} on a phone`} />
+    </section>
+
+    <section class="facts wrap" data-name="What was built">
+      <p class="about rise">{p.about}</p>
+      <div class="cols">
+        <div class="rise"><h2>What was built</h2><ul class="built">{p.built.map((b) => <li>{b}</li>)}</ul></div>
+        <div class="rise">
+          <h2>Built with</h2><ul class="stack">{p.stack.map((s) => <li>{s}</li>)}</ul>
+          {p.note && <p class="soft small note">{p.note}</p>}
+        </div>
+      </div>
+    </section>
+
+    {film && inner ? (
+      <section class="film wrap" data-name="Look closer">
+        <Window slug={p.slug} kind={film} alt={`${p.name} home page, top to bottom`} host={host} film sizes="(max-width: 900px) 92vw, 56vw" />
+        <Window slug={p.slug} kind="2" alt={`Another page of ${p.name}`} host={host} sizes="(max-width: 900px) 92vw, 40vw" />
+      </section>
+    ) : (film || inner) && (
+      <section class="film one wrap" data-name="Look closer"><Window slug={p.slug} kind={film ?? '2'} alt={`More of ${p.name}`} host={host} film={!!film} sizes="92vw" />{shot(p.slug, '3') && <Window slug={p.slug} kind="3" alt={`${p.name} device list`} host={host} sizes="92vw" />}</section>
+    )}
+
+    <section class="wrap end" data-name="Colours and sharing">
+      <div>
+        <h2>The palette</h2>
+        <ul class="swatches">{colours.map((c) => <li style={`--c:${c}`}><Copy value={c} label={`Copy colour ${c}`} done={`${c} copied`}><span>{c}</span></Copy></li>)}</ul>
+      </div>
+      <div>
+        <h2>Pass it on</h2>
+        <ul class="to">{share.map(([n, h]) => <li><a href={h} target="_blank" rel="noopener">{n}<Icon name="arrow" size={18} /></a></li>)}<li><button type="button" data-copy={url} data-done="Link copied">Copy link<Icon name="copy" size={18} /></button></li></ul>
+      </div>
+    </section>
+  </article>
+
+  <a class="next themed" data-name={next.name} href={`/work/${next.slug}/`} data-voice={next.voice} style={`--bg:${next.theme.bg};--ink:${next.theme.ink};--accent:${next.theme.accent};--n:${Math.max(...next.name.split(' ').map((w) => w.length))}`}>
+    <span class="wrap"><span>Next project</span><b class="voice">{next.name}</b><span class="lead">{next.line}</span></span>
+  </a>
+</Base>
+
+<style>
+  .top { padding: clamp(6rem, 13vh, 9rem) var(--pad) clamp(3rem, 6vw, 5rem); overflow: clip; }
+  .kind { display: flex; gap: 1.25rem; font-weight: 580; margin-bottom: 1.5rem; } .kind span { color: var(--soft); }
+  h1 { text-wrap: balance; }
+  .title .lead { margin-top: 1.75rem; max-width: 32rem; }
+  .go { display: flex; flex-wrap: wrap; gap: .75rem 1rem; margin-top: 2rem; }
+  .share { display: inline-flex; align-items: center; gap: .625rem; min-height: 3.25rem; padding-inline: 1.25rem; border-radius: 14px; background: var(--lift); font-weight: 600; transition: background-color .15s; }
+  .share:hover { background: var(--line); } .share:active { transform: scale(.97); }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 7rem); align-items: center; min-height: min(100svh, 60rem); max-width: 100rem; margin-inline: auto; }
+  .split h1 { font-size: min(9rem, 43vw / (var(--n) * var(--cw))); }
+  .stage { padding-inline: 0; padding-bottom: clamp(3rem, 6vw, 5rem); } .stage .title { padding-inline: var(--pad); margin-bottom: clamp(2rem, 4vw, 3.5rem); display: grid; grid-template-columns: minmax(0, 1fr) 24rem; grid-template-rows: auto 1fr auto; column-gap: 3rem; align-items: end; }
+  .stage h1 { font-size: min(15rem, 58vw / (var(--n) * var(--cw)), max(50svh, 22rem) / (var(--l) * var(--lh) + .4)); grid-row: 2 / 4; } .stage .kind { grid-column: 1 / -1; } .stage .lead { margin: 0; } .stage .go { grid-column: 2; margin-top: 1.5rem; }
+
+  .shots { display: grid; grid-template-columns: minmax(0, 1fr) clamp(8rem, 18vw, 17rem); gap: clamp(1rem, 2.4vw, 2.5rem); align-items: end; padding-bottom: clamp(5rem, 10vw, 9rem); }
+  .shots :global(.win:only-child) { grid-column: 1 / -1; }
+  .facts { padding-block: 0 clamp(5rem, 10vw, 9rem); }
+  .about { font-size: clamp(1.625rem, 3.3vw, 3rem); font-weight: 560; line-height: 1.18; letter-spacing: -.032em; max-width: 64rem; }
+  .cols { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(2.5rem, 6vw, 6rem); margin-top: clamp(3.5rem, 7vw, 6rem); }
+  h2 { font-size: 1.375rem; letter-spacing: -.02em; font-weight: 700; margin-bottom: 1.25rem; }
+  .built li { padding-block: 1.0625rem; border-top: 1px solid var(--line); font-size: 1.1875rem; line-height: 1.35; } .built li:last-child { border-bottom: 1px solid var(--line); }
+  .stack { display: flex; flex-wrap: wrap; gap: .5rem; } .stack li { background: var(--lift); padding: .5rem .875rem; border-radius: 9px; } .note { margin-top: 1.75rem; }
+  .film { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(1rem, 2.4vw, 2.5rem); align-items: end; padding-bottom: clamp(5rem, 10vw, 9rem); } .film > :global(.win:last-child) { margin-bottom: -3rem; } .one { grid-template-columns: 1fr; } .one:has(:global(.win + .win)) { grid-template-columns: 1fr 1fr; } .one > :global(.win:last-child) { margin-bottom: 0; }
+  .end { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(3rem, 6vw, 6rem); padding-bottom: clamp(5rem, 10vw, 9rem); }
+  .swatches { display: flex; border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); } .swatches li { flex: 1; height: 9rem; background: var(--c); display: flex; align-items: end; transition: flex .4s var(--out); } .swatches li:hover { flex: 1.5; }
+  .swatches li :global(.copy) { background: #fff; color: #1b1612; margin: .5rem; padding-inline: .75rem; min-height: 2.75rem; border-radius: 9px; font-size: .875rem; font-weight: 580; }
+  .to li { border-top: 1px solid var(--line); } .to li:last-child { border-bottom: 1px solid var(--line); } .to a, .to button { width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 3.25rem; text-decoration: none; font-weight: 560; transition: padding .25s var(--out); }
+  @media (hover: hover) { .to a:hover, .to button:hover { padding-inline: .75rem; } }
+
+  .next { display: block; background: var(--bg); color: var(--ink); text-decoration: none; border-radius: clamp(24px, 3vw, 44px) clamp(24px, 3vw, 44px) 0 0; padding-block: clamp(4rem, 9vw, 8rem); }
+  .next .wrap { display: grid; gap: 1rem; } .next b { font-size: min(10rem, 80vw / (var(--n) * var(--cw))); transition: translate .5s var(--out); } @media (hover: hover) { .next:hover b { translate: 1.5rem 0; } }
+
+  @media (max-width: 900px) {
+    .top { padding-top: var(--clear); }
+    .split { grid-template-columns: minmax(0, 1fr); min-height: 0; } .stage .title { display: block; } .stage .lead { margin-top: 1.25rem; }
+    .split h1 { font-size: min(8rem, 85vw / (var(--n) * var(--cw))); } .stage h1 { font-size: min(8rem, 85vw / (var(--n) * var(--cw))); }
+    .share { width: 3.25rem; padding: 0; justify-content: center; } .share span { position: absolute; clip-path: inset(50%); }
+    .shots { grid-template-columns: 1fr; } .shots > :global(.phone) { width: 44%; justify-self: end; margin-top: -5rem; margin-right: 5%; z-index: 1; }
+    .cols, .film, .one:has(:global(.win + .win)), .end { grid-template-columns: minmax(0, 1fr); } .film > :global(.win:last-child) { margin-bottom: 0; }
+    .swatches { flex-direction: column; } .swatches li { height: auto; flex: none; padding-block: .25rem; }
+  }
+</style>

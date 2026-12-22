@@ -1,0 +1,26 @@
+---
+// Live portrait. One base photo plus small eye and mouth patches, all generated from the same frame, so they sit exactly on top.
+import { Image } from 'astro:assets';
+import portrait from '../assets/portrait.png';
+import shut from '../assets/face/shut.png';
+import left from '../assets/face/left.png';
+import right from '../assets/face/right.png';
+import down from '../assets/face/down.png';
+import half from '../assets/face/half.png';
+import smile from '../assets/face/smile.png';
+const { sizes, priority = false } = Astro.props;
+const eyes = { left, right, down, shut }, mouth = { half, smile };
+---
+<div class="face" data-face>
+  <Image src={portrait} alt="Muhammad Ismail in a navy blazer and cream band-collar shirt, smiling" widths={[480, 820, 1200, 1640]} sizes={sizes} loading="eager" fetchpriority={priority ? 'high' : 'auto'} quality={84} />
+  {Object.entries(eyes).map(([k, src]) => <Image class="eyes" data-eyes={k} src={src} alt="" quality={84} loading="eager" fetchpriority="low" />)}
+  {Object.entries(mouth).map(([k, src]) => <Image class="mouth" data-mouth={k} src={src} alt="" quality={84} loading="eager" fetchpriority="low" />)}
+</div>
+<style>
+  .face { position: relative; transform-origin: 50% 100%; }
+  .face :global(img) { display: block; width: 100%; height: auto; }
+  .face :global(.eyes), .face :global(.mouth) { position: absolute; opacity: 0; }
+  .face :global(.eyes) { left: 35.156%; top: 36.133%; width: 29.297%; }
+  .face :global(.mouth) { left: 30.762%; top: 45.898%; width: 37.109%; transition: opacity .09s linear; }
+  .face :global(.on) { opacity: 1; }
+</style>

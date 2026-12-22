@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+const { href, icon = 'right', quiet = false, class: cls, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+<Tag href={href} class:list={['btn', { quiet }, cls]} {...rest}>
+  <span><slot /></span>
+  {icon && <i><Icon name={icon} size={18} /><Icon name={icon} size={18} /></i>}
+</Tag>
+<style>
+  .btn {
+    --b: var(--accent); --f: var(--on);
+    display: inline-flex; align-items: center; gap: .75rem; min-height: 3.25rem; padding: .5rem .5rem .5rem 1.5rem;
+    background: var(--b); color: var(--f); border-radius: 14px; font-weight: 640; text-decoration: none; white-space: nowrap;
+    transition: transform .2s var(--out), background-color .2s;
+  }
+  .quiet { --b: var(--lift); --f: var(--ink); }
+  i { position: relative; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 9px; overflow: hidden; background: color-mix(in oklab, var(--f) 16%, transparent); }
+  i :global(svg) { grid-area: 1 / 1; transition: transform .35s var(--out); }
+  i :global(svg:last-child) { transform: translate(-160%, 0); }
+  .btn:active { transform: scale(.97); }
+  .btn[disabled] { opacity: .6; cursor: progress; }
+  @media (hover: hover) {
+    .btn:hover { background: color-mix(in oklab, var(--b) 88%, var(--f)); }
+    .btn:hover i :global(svg:first-child) { transform: translate(160%, 0); }
+    .btn:hover i :global(svg:last-child) { transform: none; }
+  }
+</style>

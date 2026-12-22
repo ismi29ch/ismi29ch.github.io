@@ -1,0 +1,90 @@
+---
+// Results rail. Every figure comes from the resume; each card draws its own number.
+import { bySlug } from '../data/projects.js';
+import Icon from './Icon.astro';
+const { title } = Astro.props;
+const wins = [
+  { k: 'spam', fig: '90%', what: 'less spam', text: 'TownPost’s moderation layers a classifier, reverse image search, plagiarism detection, risk scoring and LLM review.', slug: 'townpost', c: ['#a83f17', '#fff8ee', '#fff8ee'] },
+  { k: 'weeks', pre: 'Under', fig: '3', what: 'months for a full rewrite', text: 'TownPost went from a legacy Drupal monolith to Next.js and Node.js.', slug: 'townpost', c: ['#27365f', '#fff8ee', '#fbd09a'] },
+  { k: 'homes', fig: '1,000s', what: 'of listings a day', text: 'GreenHomes takes them in, tidies them up, validates them with AI and drops the duplicates.', slug: 'greenhomes' },
+  { k: 'bill', pre: 'About', fig: '70%', what: 'off the server bill', text: 'I cached map and geocoding calls and moved TownPost’s MongoDB next to its app servers.', slug: 'townpost', c: ['#fbd09a', '#1b1612', '#16213f'] },
+  { k: 'rank', fig: '10,000s', what: 'of candidates ranked per job', text: 'TalentInfusion reads each resume, then matches on meaning, not only on keywords.', slug: 'talentinfusion', c: ['#dcd5e8', '#241a3d', '#4b3585'] },
+  { k: 'team', pre: 'Up to', fig: '10', what: 'engineers, four platforms', text: 'I lead them at Studio Shoku, and own the sprint cadence, code review and test standards.', c: ['#fff8ee', '#1b1612', '#b0441a'] },
+  { k: 'move', fig: 'Millions', what: 'of records moved', text: 'TownPost’s data crossed over in phases, with integrity checks at every stage.', slug: 'townpost' },
+  { k: 'line', fig: 'Zero', what: 'downtime releases', text: 'At Arbisoft I set up GitHub Actions pipelines that deploy to AWS while people keep working.', c: ['#cfe0d4', '#14291d', '#1f5a3a'] },
+  { k: 'steps', pre: 'Senior in', fig: '12', what: 'months', text: 'AISight promoted me within a year. I then owned a platform handling millions of survey responses.', c: ['#ecd0c4', '#3a1710', '#8a2f1c'] },
+  { k: 'days', fig: '1', what: 'month, on my own', text: 'My first job: a complete car showroom system for Auto City Group, with GitHub Actions CI.', slug: 'auto-city' },
+].map((w) => { const p = w.slug && bySlug(w.slug), t = p?.theme; return { ...w, name: p?.name, c: w.c ?? [t.bg, t.ink, t.accent] }; });
+const n = (length) => Array.from({ length }, (_, i) => i);
+const order = [3, 0, 4, 1, 2], fit = [96, 82, 66, 47, 30];
+---
+<section class="wins themed" data-name="In numbers">
+  <div class="wrap head"><h2 class="big">{title}</h2>
+    <div class="nav"><button type="button" data-rail-go="-1" aria-label="Previous results"><Icon name="left" /></button><button type="button" data-rail-go="1" aria-label="More results"><Icon name="right" /></button></div></div>
+  <ul class="rail" data-rail tabindex="0" aria-label="Results, scrolls sideways">
+    {wins.map((w) => (
+      <li class={w.k} data-wait style={`--bg:${w.c[0]};--ink:${w.c[1]};--accent:${w.c[2]}`}>
+        <div class="pic" aria-hidden="true">
+          {w.k === 'spam' && n(100).map((i) => <i class:list={{ keep: (i % 11 === 5 && i < 98) || i === 71 }} style={`--d:${(i * 37) % 100}`} />)}
+          {w.k === 'weeks' && n(12).map((i) => <i style={`--d:${i}`} />)}
+          {w.k === 'homes' && n(20).map((i) => <svg viewBox="0 0 24 24" style={`--d:${(i * 7) % 20}`} class:list={{ hot: i === 12 }}><path d="M2 11 12 3l10 8v10h-7v-6H9v6H2z" /></svg>)}
+          {w.k === 'bill' && <i />}
+          {w.k === 'rank' && fit.map((f, i) => <i style={`--w:${f}%;--y:${i};--from:${order[i]}`} />)}
+          {w.k === 'team' && n(10).map((i) => <svg viewBox="0 0 24 30" class:list={{ hot: i === 0 }} style={`--d:${i}`}><circle cx="12" cy="7" r="6" /><path d="M1 30a11 13 0 0 1 22 0z" /></svg>)}
+          {w.k === 'move' && n(18).map((i) => <i style={`--r:${i % 6};--d:${(i * 5) % 18}`} />)}
+          {w.k === 'line' && <svg viewBox="0 0 300 150"><path d="M0 90h52l10-26 14 44 12-18h64l10-34 16 58 12-24h54l10-22 12 36 10-14h34" pathLength="1" />{[70, 164, 254].map((x, i) => <circle cx={x} cy="22" r="8" style={`--d:${i}`} />)}</svg>}
+          {w.k === 'steps' && n(4).map((i) => <i style={`--d:${i}`} />)}
+          {w.k === 'days' && n(30).map((i) => <i style={`--d:${i}`} />)}
+        </div>
+        <h3>{w.pre && <span>{w.pre} </span>}<b style={`--n:${w.fig.length}`}>{w.fig}</b> <span>{w.what}</span></h3>
+        <p>{w.text}</p>
+        {w.slug && <a class="link" href={`/work/${w.slug}/`}>{w.name}</a>}
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .wins { --bg: #1b1612; --ink: #fff8ee; background: var(--bg); color: var(--ink); padding-block: clamp(5rem, 10vw, 9rem) clamp(6.5rem, 11vw, 10rem); overflow: clip; }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; }
+  .nav { display: flex; gap: .5rem; } .nav button { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 14px; background: rgb(255 248 238 / .12); transition: background-color .15s, opacity .2s; } .nav button:disabled { opacity: .35; }
+  @media (hover: hover) { .nav button:enabled:hover { background: #fbd09a; color: #1b1612; } }
+  .rail { display: flex; gap: 1rem; margin-top: clamp(2.5rem, 5vw, 4rem); padding-inline: var(--pad); scroll-padding-inline: var(--pad); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } .rail::-webkit-scrollbar { display: none; } .rail:focus-visible { outline-offset: 6px; }
+  .rail.drag { scroll-snap-type: none; cursor: grabbing; user-select: none; } @media (hover: hover) { .rail { cursor: grab; } }
+  li { --soft: color-mix(in oklab, var(--ink) 82%, var(--bg)); scroll-snap-align: start; flex: none; width: min(22.5rem, 80vw); min-height: 31rem; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); border-radius: 26px; padding: 1.5rem; }
+  .pic { height: 12.5rem; margin-bottom: auto; }
+  h3 { margin-top: 1.75rem; font-size: 1.375rem; letter-spacing: -.025em; line-height: 1.1; font-weight: 640; } h3 b { display: block; font-size: min(6.5rem, 29rem / var(--n)); line-height: .86; letter-spacing: -.055em; font-weight: 820; font-stretch: 88%; margin-block: .06em .1em; color: var(--accent); }
+  li p { margin-top: .75rem; color: var(--soft); line-height: 1.45; } li .link { align-self: start; margin-top: .875rem; }
+  svg, i { display: block; }
+
+  .spam .pic { display: grid; grid-template-columns: repeat(10, 1fr); gap: .375rem; width: 12.5rem; } .spam i { border-radius: 50%; background: var(--ink); opacity: .22; scale: .3; transition: opacity .5s calc(var(--d) * 13ms + .3s), scale .6s calc(var(--d) * 13ms + .3s) var(--out); } .spam .keep { background: #fbd09a; opacity: 1; scale: 1; transition: background-color .4s 1.5s; }
+  .spam.wait i { background: var(--ink); opacity: 1; scale: 1; }
+  .weeks .pic { display: grid; grid-template-columns: repeat(12, 1fr); gap: .375rem; } .weeks i { border-radius: 8px; background: var(--accent); transform-origin: 50% 100%; transition: opacity .3s calc(var(--d) * 80ms + .2s), scale .5s calc(var(--d) * 80ms + .2s) var(--out); } .weeks.wait i { opacity: .25; scale: 1 .12; }
+  .homes .pic { display: grid; grid-template-columns: repeat(5, 1fr); gap: .625rem; align-content: start; } .homes svg { fill: currentColor; opacity: .85; transition: opacity .3s calc(var(--d) * 60ms + .2s), translate .55s calc(var(--d) * 60ms + .2s) var(--out); } .homes .hot { fill: var(--accent); opacity: 1; } .homes.wait svg { opacity: 0; translate: 0 -2.5rem; }
+  .bill .pic { border-radius: 18px; box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ink) 35%, transparent); } .bill i { height: 100%; border-radius: 18px; background: var(--accent); clip-path: inset(70% 0 0 0 round 18px); transition: clip-path 1.5s .3s var(--out); } .bill.wait i { clip-path: inset(0 0 0 0 round 18px); }
+  .rank .pic { position: relative; } .rank i { position: absolute; left: 0; top: calc(var(--y) * 20%); width: var(--w); height: 15.5%; border-radius: 8px; background: color-mix(in oklab, var(--ink) 35%, var(--bg)); transition: top .8s .5s var(--out), background-color .3s 1.1s; } .rank i:first-child { background: var(--accent); } .rank.wait i { top: calc(var(--from) * 20%); background: color-mix(in oklab, var(--ink) 35%, var(--bg)); }
+  .team .pic { display: grid; grid-template-columns: repeat(5, 1fr); gap: .75rem .625rem; align-content: start; } .team svg { fill: color-mix(in oklab, var(--ink) 28%, var(--bg)); transition: opacity .3s calc(var(--d) * 70ms + .2s), translate .5s calc(var(--d) * 70ms + .2s) var(--out); } .team .hot { fill: var(--accent); } .team.wait svg:not(.hot) { opacity: 0; translate: 0 1.5rem; }
+  .move .pic { position: relative; overflow: hidden; border-radius: 18px; background: color-mix(in oklab, var(--ink) 8%, var(--bg)); } .move i { position: absolute; left: calc(var(--d) * 5.5%); top: calc(var(--r) * 15.5% + 5%); width: 2.75rem; height: 1.125rem; border-radius: 5px; background: var(--accent); opacity: calc(.45 + var(--r) * .1); }
+  .line svg { width: 100%; height: 100%; } .line path { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; transition: stroke-dashoffset 2s .2s ease-out; } .line circle { fill: var(--accent); transform-box: fill-box; transform-origin: center; transition: scale .4s calc(var(--d) * .5s + .6s) var(--out); } .line.wait path { stroke-dashoffset: 1; } .line.wait circle { scale: 0; }
+  .steps .pic { display: flex; align-items: end; gap: .375rem; } .steps i { flex: 1; height: calc(25% + var(--d) * 25%); border-radius: 12px; background: color-mix(in oklab, var(--accent) 45%, var(--bg)); transform-origin: 50% 100%; transition: scale .6s calc(var(--d) * .16s + .2s) var(--out); } .steps i:last-child { background: var(--accent); } .steps.wait i { scale: 1 0; }
+  .days .pic { display: grid; grid-template-columns: repeat(6, 1fr); gap: .375rem; } .days i { border-radius: 7px; background: var(--accent); transition: opacity .25s calc(var(--d) * 45ms + .2s); } .days.wait i { opacity: .18; }
+  @media (prefers-reduced-motion: no-preference) { .move:not(.wait) i { left: 0; animation: cross 3.6s calc(var(--d) * -.2s) linear infinite; } @keyframes cross { from { transform: translateX(-3rem); } to { transform: translateX(21rem); } } }
+  @media (max-width: 720px) { .nav { display: none; } li { min-height: 29rem; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-rail]').forEach((rail) => {
+    const go = [...rail.closest('section')!.querySelectorAll<HTMLButtonElement>('[data-rail-go]')];
+    const step = () => { const w = (rail.children[0] as HTMLElement).offsetWidth + 16; return w * Math.max(1, Math.floor(rail.clientWidth / w)); };
+    const move = (dir: number) => rail.scrollBy({ left: dir * step(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    const ends = () => { go[0].disabled = rail.scrollLeft < 8; go[1].disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8; };
+    go.forEach((b) => b.addEventListener('click', () => move(Number(b.dataset.railGo))));
+    rail.addEventListener('glide', () => move(1));
+    rail.addEventListener('scroll', ends, { passive: true }); ends();
+    // Mouse drag. Touch and trackpads already scroll natively.
+    let from = 0, left = 0, held = false, dragged = false;
+    rail.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button === 0) { held = true; dragged = false; from = e.clientX; left = rail.scrollLeft; } });
+    addEventListener('pointermove', (e) => { if (!held) return; const d = e.clientX - from; if (Math.abs(d) > 5) { dragged = true; rail.classList.add('drag'); } if (dragged) rail.scrollLeft = left - d; });
+    addEventListener('pointerup', () => { if (!held) return; held = false; if (dragged) { const at = rail.scrollLeft; rail.classList.remove('drag'); rail.scrollLeft = at; } });
+    rail.addEventListener('click', (e) => { if (dragged) { e.preventDefault(); dragged = false; } }, true);
+    rail.addEventListener('dragstart', (e) => e.preventDefault());
+  });
+</script>
