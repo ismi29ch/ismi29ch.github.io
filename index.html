@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muhammad Ismail · Lead full-stack and AI engineer</title>
+<meta name="description" content="Lead full-stack engineer building marketplaces, search and AI products with TypeScript, Node.js and Next.js. Remote from Pakistan.">
+<link rel="canonical" href="https://ismi29ch.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ismi29ch.github.io/">
+<meta property="og:title" content="Muhammad Ismail · Lead full-stack and AI engineer">
+<meta property="og:description" content="Marketplaces, search and AI products, from architecture to launch.">
+<meta property="og:image" content="https://ismi29ch.github.io/img/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23115e4a'/%3E%3Cpath d='M8 23V9l8 9 8-9v14' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fcfdfd, #101515);
+  --tint: light-dark(#eef3f2, #182020);
+  --ink: light-dark(#142020, #e8eeed);
+  --muted: light-dark(#4d5c5b, #a3b1af);
+  --line: light-dark(#14202020, #ffffff20);
+  --accent: light-dark(#115e4a, #7fd6b8);
+  --on-accent: light-dark(#fff, #0c1a16);
+  --gutter: max(1.25rem, (100vw - 72rem) / 2);
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 2rem; -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; overflow-x: clip; }
+img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 0 0 1px var(--line), 0 12px 32px -16px #0005; }
+h1, h2, h3 { line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; font-weight: 650; }
+h2 { font-size: 2.25rem; }
+h3 { font-size: 1.25rem; letter-spacing: -.01em; }
+p { text-wrap: pretty; max-width: 62ch; }
+a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+a:hover { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.muted { color: var(--muted); }
+.stack { color: var(--muted); font-size: .9375rem; }
+
+.skip { position: absolute; left: -99rem; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--bg); padding: .5rem 1rem; z-index: 1; }
+header, main > section, footer { padding-inline: var(--gutter); }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem 2rem; padding-block: 1.25rem; }
+header strong { font-weight: 650; }
+nav { display: flex; gap: 1.5rem; }
+nav a { text-decoration: none; padding-block: .625rem; }
+
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3.5rem; padding-block: 5.5rem 6rem; overflow: clip; }
+.hero h1 { font-size: clamp(2.25rem, 3.6vw, 3.25rem); letter-spacing: -.035em; line-height: 1.06; text-wrap: pretty; }
+.hero > div { padding-top: 2.5rem; }
+.hero p { font-size: 1.1875rem; margin-block: 1.5rem 2rem; }
+/* Screenshot runs off the right edge of the page */
+.hero figure { width: calc(100% + var(--gutter) + 8rem); }
+figcaption { color: var(--muted); font-size: .9375rem; margin-top: .75rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+.button { background: var(--accent); color: var(--on-accent); padding: .75rem 1.375rem; border-radius: 8px; font-weight: 600; text-decoration: none; transition: background-color .15s; }
+.button:hover { color: var(--on-accent); background: color-mix(in oklab, var(--accent) 86%, var(--ink)); }
+.button:active { transform: scale(.98); }
+
+.lead-case { background: var(--tint); padding-block: 5.5rem; }
+.lead-case .facts { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 3rem; margin-block: 2.75rem 2rem; }
+.facts h3 { margin-bottom: .625rem; }
+.facts ul { padding-left: 1.1rem; display: grid; gap: .5rem; }
+.facts li::marker { color: var(--accent); }
+.lead-case .stack + p { margin-top: 1rem; }
+.figure { font-size: 4.5rem; font-weight: 650; line-height: 1; letter-spacing: -.045em; color: var(--accent); margin-bottom: .5rem; }
+
+.case { display: grid; gap: 3.5rem; align-items: center; padding-block: 7rem 0; }
+.case p { margin-top: 1rem; }
+.case.wide { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
+.case.narrow { grid-template-columns: minmax(0, 32rem) minmax(0, 1fr); padding-block: 6rem 7rem; }
+
+.more { border-top: 1px solid var(--line); padding-block: 5rem; }
+.more .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3rem 2rem; margin-block: 2.5rem; }
+.more article { grid-column: span 3; }
+.more article:first-child { grid-column: span 6; display: grid; grid-template-columns: 7fr 4fr; gap: 0 2.5rem; align-items: end; }
+.more h3 { margin-top: 1.125rem; }
+.more article p { margin-top: .375rem; }
+
+.background { background: var(--tint); display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 4rem; padding-block: 5.5rem; }
+.jobs { list-style: none; padding: 0; margin-top: 2rem; }
+.jobs li { display: grid; grid-template-columns: 1fr auto; gap: 0 1.5rem; padding-block: 1rem; border-top: 1px solid var(--line); }
+.jobs time, .jobs .dates { color: var(--muted); font-variant-numeric: tabular-nums; }
+.jobs .where { grid-column: 1 / -1; color: var(--muted); }
+dl { margin-top: 2rem; display: grid; gap: 1.125rem; }
+dt { font-weight: 600; }
+dd { margin: 0; color: var(--muted); }
+
+.contact { padding-block: 7rem 6rem; }
+.contact h2 { font-size: clamp(2.25rem, 4.4vw, 3.25rem); max-width: 18ch; }
+.contact p { margin-block: 1.25rem 2rem; }
+footer { padding-block: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9375rem; }
+
+@media (max-width: 52rem) {
+  .hero, .lead-case .facts, .case.wide, .case.narrow, .background, .more article:first-child { grid-template-columns: minmax(0, 1fr); }
+  .hero { gap: 3rem; padding-block: 2rem 4rem; }
+  .hero figure { width: calc(100% + 6rem); }
+  .lead-case .facts { gap: 2.25rem; }
+  .lead-case, .background { padding-block: 4rem; }
+  .case, .case.narrow { gap: 2rem; padding-block: 4.5rem 0; }
+  .case.narrow { padding-bottom: 4.5rem; }
+  .case.narrow img { order: 1; }
+  .more article { grid-column: 1 / -1; }
+  .contact { padding-block: 5rem 4rem; }
+  h2 { font-size: 1.875rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .button { transition: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#work">Skip to work</a>
+<header>
+  <strong>Muhammad Ismail</strong>
+  <nav aria-label="Main">
+    <a href="#work">Work</a>
+    <a href="#experience">Experience</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <div>
+    <h1>I build marketplaces, search and AI products.</h1>
+    <p class="muted">Lead full-stack engineer with six years of experience. I lead teams of up to 10 at Studio Shoku, remote from Pakistan.</p>
+    <div class="actions">
+      <a class="button" href="mailto:ismi29ch@gmail.com">Email me</a>
+      <a href="#work">See the work</a>
+    </div>
+  </div>
+  <figure>
+    <img src="img/townpost.webp" width="1440" height="900" alt="TownPost furniture category page with listing photos, prices and a location filter" fetchpriority="high">
+    <figcaption>TownPost.ca, rebuilt from Drupal to Next.js</figcaption>
+  </figure>
+</section>
+
+<section class="lead-case" id="work">
+  <h2>TownPost: a classifieds platform, rebuilt</h2>
+  <div class="facts">
+    <div>
+      <h3>The problem</h3>
+      <p>A Canadian classifieds site ran on Drupal, held millions of records, and had to fight spam listings.</p>
+    </div>
+    <div>
+      <h3>What I did</h3>
+      <ul>
+        <li>Led the rewrite from Drupal to Next.js.</li>
+        <li>Moved millions of records in phases.</li>
+        <li>Built layered moderation with OpenAI models.</li>
+        <li>Moved search to self-hosted Typesense and added embedding-based recommendations.</li>
+      </ul>
+    </div>
+    <div>
+      <p class="figure">90%</p>
+      <p>less spam after the new moderation system.</p>
+    </div>
+  </div>
+  <p class="stack">Next.js, Node.js, MongoDB, Typesense, OpenAI</p>
+  <p><a href="https://townpost.ca">Visit TownPost.ca</a></p>
+</section>
+
+<section class="case wide">
+  <div>
+    <h2>GreenHomes: thousands of listings a day</h2>
+    <p>An eco-property marketplace needs fresh listings without duplicates or bad data.</p>
+    <p>Its pipelines ingest thousands of properties a day. AI-assisted checks validate each listing and catch duplicates.</p>
+    <p class="stack">Marketplace, data pipelines, AI validation</p>
+    <p><a href="https://greenhomesforsale.com">Visit GreenHomesForSale.com</a></p>
+  </div>
+  <img src="img/greenhomes.webp" width="1200" height="750" loading="lazy" alt="GreenHomesForSale home page with property photos, categories and listings">
+</section>
+
+<section class="case narrow">
+  <img src="img/pixeledu.webp" width="512" height="320" loading="lazy" alt="PixelEdu assistant screen offering to show content, schedule screens or set up an emergency alert">
+  <div>
+    <h2>PixelEdu: AI assistants for school screens</h2>
+    <p>Schools use PixelEdu to manage displays, schedule content and send emergency alerts.</p>
+    <p>I designed separate RAG assistants for schedules, devices and layouts.</p>
+    <p class="stack">Next.js, PostgreSQL, LangChain, GPT‑4o, Gemini</p>
+    <p class="muted">The product sits behind a school login.</p>
+  </div>
+</section>
+
+<section class="more">
+  <h2>More work</h2>
+  <div class="grid">
+    <article>
+      <img src="img/talentinfusion.webp" width="900" height="525" loading="lazy" alt="TalentInfusion home page with the headline Source Talent, Efficiently">
+      <div>
+        <h3><a href="https://talentinfusion.io">TalentInfusion</a></h3>
+        <p class="muted">AI recruiting platform. Parses resumes and uses embeddings to rank large candidate pools against open roles.</p>
+      </div>
+    </article>
+    <article>
+      <img src="img/albahr.webp" width="900" height="563" loading="lazy" alt="Al Bahr storefront showing fragrance bottles">
+      <h3><a href="https://albahr.pk">Al Bahr</a></h3>
+      <p class="muted">Online store for foods and fragrances, with inventory, reports and a point-of-sale system behind it.</p>
+    </article>
+    <article>
+      <img src="img/shapemorfi.webp" width="900" height="563" loading="lazy" alt="Shapemorfi storefront showing a vase made of black print and carved wood">
+      <h3><a href="https://shapemorfi.com">Shapemorfi</a></h3>
+      <p class="muted">Shopify store for a Cyprus workshop, with 3D product viewing and a step-by-step custom quote form.</p>
+    </article>
+  </div>
+  <p>I also built accounting and inventory for US schools at Archangel, print-job workflows for BracesOnDemand, and survey systems for Survey Conductor. <a href="https://github.com/ismi29ch">See every project on GitHub</a>.</p>
+</section>
+
+<section class="background" id="experience">
+  <div>
+    <h2>Experience</h2>
+    <ul class="jobs">
+      <li><strong>Lead Software Engineer</strong><span class="dates">2024 – now</span><span class="where">Studio Shoku, remote</span></li>
+      <li><strong>Senior Full-Stack Engineer</strong><span class="dates">2022 – 2024</span><span class="where">Arbisoft, remote</span></li>
+      <li><strong>Software Engineer, then Senior</strong><span class="dates">2020 – 2022</span><span class="where">AISight (Surveyauto)</span></li>
+      <li><strong>Full-Stack Developer</strong><span class="dates">2020</span><span class="where">Auto City Group</span></li>
+      <li><strong>BS Software Engineering</strong><span class="dates">2016 – 2020</span><span class="where">COMSATS University Lahore</span></li>
+    </ul>
+  </div>
+  <div>
+    <h2>Tools I use</h2>
+    <dl>
+      <div><dt>AI and search</dt><dd>OpenAI, Gemini, LangChain, Vercel AI SDK, pgvector, Typesense</dd></div>
+      <div><dt>Backend</dt><dd>Node.js, NestJS, Express, Flask, GraphQL</dd></div>
+      <div><dt>Frontend</dt><dd>React, Next.js, Vue</dd></div>
+      <div><dt>Data</dt><dd>MongoDB, PostgreSQL, MySQL, Redis</dd></div>
+      <div><dt>Cloud and testing</dt><dd>AWS, DigitalOcean, Nginx, GitHub Actions, Jest, Playwright</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <h2>Have a product to build or a system to untangle?</h2>
+  <p class="muted">Tell me what it does today and what it needs to do next.</p>
+  <div class="actions">
+    <a class="button" href="mailto:ismi29ch@gmail.com">Email me</a>
+    <a href="https://www.linkedin.com/in/mrismich/">LinkedIn</a>
+    <a href="https://github.com/ismi29ch">GitHub</a>
+  </div>
+</section>
+</main>
+<footer>Muhammad Ismail, Lahore, Pakistan</footer>
+</body>
+</html>
