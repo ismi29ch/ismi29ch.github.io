@@ -6,13 +6,13 @@ import { projects, tags } from '../../data/projects.js';
 import { site } from '../../data/site.js';
 const schema = [{ '@type': 'CollectionPage', name: 'Work', url: `${site.url}/work/`, author: { '@id': `${site.url}/#me` }, mainEntity: { '@type': 'ItemList', itemListElement: projects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: `${site.url}/work/${p.slug}/` })) } }];
 ---
-<Base title="Work" image="work" description="Eighteen projects by Muhammad Ismail: marketplaces, AI recruiting, school technology, stores, tills, gyms and farm apps. Open any without leaving the page." schema={schema}>
+<Base title="Work" image="work" description="Nineteen projects by Muhammad Ismail: marketplaces, AI recruiting, school technology, stores, tills, gyms and farm apps. Open any without leaving the page." schema={schema}>
   <header class="wrap top">
-    <h1 class="big">Eighteen projects, no two alike</h1>
+    <h1 class="big">Nineteen projects, no two alike</h1>
     <p class="lead">Each one keeps its own colours, type and character here, because that is how it was built.</p>
     <div class="bar">
       <div class="chips" role="group" aria-label="Filter projects">{['All', ...tags].map((t) => <button type="button" data-filter={t} aria-pressed={t === 'All'}>{t}</button>)}</div>
-      <div class="tell"><button type="button" class="motion" data-motion><Icon name="film" size={18} /><span>Pause films</span></button><p class="soft" data-count aria-live="polite">18 projects</p></div>
+      <div class="tell"><button type="button" class="motion" data-motion><Icon name="film" size={18} /><span>Pause films</span></button><p class="soft" data-count aria-live="polite">19 projects</p></div>
     </div>
   </header>
   <ul class="tiles all" data-name="All projects">
@@ -36,13 +36,13 @@ const schema = [{ '@type': 'CollectionPage', name: 'Work', url: `${site.url}/wor
   .chips [aria-pressed='true'] { background: var(--ink); color: var(--bg); } @media (hover: hover) { .chips [aria-pressed='false']:hover { background: var(--line); } }
   .tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(.75rem, 1.4vw, 1.375rem); padding: 0 clamp(.75rem, 1.4vw, 1.375rem) clamp(5rem, 9vw, 8rem); }
   li { grid-column: span 2; background: var(--bg); color: var(--ink); border-radius: 22px; overflow: hidden; container-type: inline-size; }
-  .all li:nth-child(7n + 1), .all li:nth-child(7n), .all li:last-child { grid-column: span 4; }
+  .all li:nth-child(7n + 1), .all li:nth-child(7n), .all li:last-child:nth-child(7n + 4) { grid-column: span 4; }
   a { display: flex; flex-direction: column; height: 100%; min-height: 27rem; text-decoration: none; }
   .name { display: grid; gap: .625rem; padding: clamp(1.5rem, 6cqw, 2.5rem) clamp(1.5rem, 6cqw, 2.5rem) 0; } .name span { color: var(--soft); }
   b { font-size: min(5.75rem, 84cqw / (var(--n) * var(--cw)), 15cqw * var(--grow, 1)); }
   .pic { display: block; margin: auto 0 0 clamp(1.5rem, 6cqw, 2.5rem); padding-top: 2.25rem; transition: transform .55s var(--out); }
   .pic :global(.reel) { height: 15.5rem; aspect-ratio: auto; border-radius: 12px 0 0 0; box-shadow: var(--shadow); }
-  .all li:nth-child(7n + 1) .pic :global(.reel), .all li:nth-child(7n) .pic :global(.reel), .all li:last-child .pic :global(.reel) { height: 21rem; }
+  .all li:nth-child(7n + 1) .pic :global(.reel), .all li:nth-child(7n) .pic :global(.reel), .all li:last-child:nth-child(7n + 4) .pic :global(.reel) { height: 21rem; }
   @media (hover: hover) { a:hover .pic { transform: translate(-.75rem, -.75rem); } }
   a:focus-visible { outline-offset: -6px; }
   @media (max-width: 1000px) { .tiles li:nth-child(n) { grid-column: span 3; } }

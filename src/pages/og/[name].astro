@@ -13,7 +13,7 @@ export function getStaticPaths() {
 }
 const { name } = Astro.params;
 const p = bySlug(name), t = p?.theme;
-const words = { work: 'Eighteen projects', about: 'I like the whole problem', contact: 'Write me a letter', resume: 'Resume' };
+const words = { work: 'Nineteen projects', about: 'I like the whole problem', contact: 'Write me a letter', resume: 'Resume' };
 const strip = ['townpost', 'greenhomes', 'albahr', 'titan', 'shapemorfi', 'eventors'];
 ---
 <html lang="en" style={t && `--bg:${t.bg};--ink:${t.ink};--accent:${t.accent};--on:${t.on}`}><head><meta charset="utf-8" /></head><body class:list={['themed', name]}>

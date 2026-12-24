@@ -133,7 +133,7 @@ pal.addEventListener('pointermove', (e) => { const o = e.target.closest('[role=o
 /* Carry the clicked screenshot into the next page */
 addEventListener('click', (e) => {
   const a = e.target.closest('a[data-morph]');
-  const img = a && $(`[data-shot="${a.dataset.morph}"]`);
+  const img = a && $(`[data-shot="${a.dataset.morph}"]`, a.closest('.panel') ?? document);
   if (img) { $$('[data-shot]').forEach((n) => n.style.removeProperty('view-transition-name')); img.style.viewTransitionName = 'shot'; }
 }, true);
 
@@ -190,6 +190,24 @@ $$('.panel').forEach((p) => cards.observe(p));
 /* Figures play once, when they are first seen. Without this script they simply show the result. */
 if (!calm) $$('[data-wait]').forEach((el) => { el.classList.add('wait'); new IntersectionObserver(([e], io) => { if (e.isIntersecting) { el.classList.remove('wait'); io.disconnect(); } }, { threshold: .5 }).observe(el); });
 
+/* Problems I have solved: tabs with arrow keys. Small screens show the same cards as a swipe row, without tabs. */
+const tabs = $$('.names [role=tab]');
+const deck = $('.deck');
+// The scroll button (cue.js) asks a row to move on by one card.
+deck?.addEventListener('glide', () => deck.scrollBy({ left: deck.children[1].offsetLeft - deck.children[0].offsetLeft, behavior: calm ? 'instant' : 'smooth' }));
+const openLayer = (tab) => {
+  tabs.forEach((t) => { const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; document.getElementById(t.getAttribute('aria-controls')).classList.toggle('on', on); });
+  document.dispatchEvent(new Event('layer'));
+};
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => openLayer(t));
+  t.addEventListener('keydown', (e) => {
+    const to = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: -1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault(); const next = tabs.at(to % tabs.length); next.focus(); openLayer(next);
+  });
+});
+
 /* Product films: load near the screen, play on it, pause off it. Nothing autoplays with reduced motion or data saving. */
 const films = $$('[data-film]');
 if (films.length) {
@@ -197,7 +215,7 @@ if (films.length) {
   let off = calm || navigator.connection?.saveData;
   try { off = localStorage.films ? localStorage.films === 'off' : off; } catch {}
   const run = () => {
-    let on = films.filter((v) => !off && !document.hidden && !dlg.open && seenBy.get(v) > .45);
+    let on = films.filter((v) => !off && !document.hidden && !dlg.open && (sheet.matches || !v.closest('.layer:not(.on)')) && seenBy.get(v) > .45);
     // Stacked panels cover each other, so only the top one counts.
     const top = on.map((v) => v.closest('.panel')).filter(Boolean).at(-1);
     on = on.filter((v) => !top || !v.closest('.panel') || v.closest('.panel') === top).slice(0, fine ? 4 : 1);
@@ -209,7 +227,7 @@ if (films.length) {
   };
   const io = new IntersectionObserver((es) => { es.forEach((e) => seenBy.set(e.target, e.intersectionRatio)); run(); }, { threshold: [0, .25, .5, .75, 1] });
   films.forEach((v) => io.observe(v));
-  document.addEventListener('visibilitychange', run); dlg.addEventListener('close', run);
+  document.addEventListener('visibilitychange', run); document.addEventListener('layer', run); dlg.addEventListener('close', run);
   const label = () => { if (toggle) toggle.querySelector('span').textContent = off ? 'Play films' : 'Pause films'; };
   toggle?.addEventListener('click', () => { off = !off; try { localStorage.films = off ? 'off' : 'on'; } catch {} label(); run(); });
   label();

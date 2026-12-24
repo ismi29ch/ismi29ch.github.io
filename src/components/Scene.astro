@@ -67,6 +67,8 @@ const people = slug === 'talentinfusion' && Array.from({ length: 34 }, (_, i) =>
 
   {slug === 'dairyland' && <div class="arch">{[1, 2].map((n) => <Image src={bits[`dairyland-${n}`]} alt="" width={520} loading="eager" />)}<svg viewBox="0 0 400 150" preserveAspectRatio="none"><path d="M0 0h400v34c-14 0-14 40-26 40s-10-30-26-30-14 78-30 78-14-84-32-84-14 34-28 34-12-26-28-26-12 96-30 96-14-90-30-90-14 44-28 44-12-52-28-52-14 28-28 28-14-20-28-20-12 58-28 58S16 34 0 34Z" /></svg></div>}
 
+  {slug === 'creamncrumb' && <div class="treats">{[1, 2, 3].map((n, i) => <Image src={bits[`creamncrumb-${n}`]} alt="" width={520} loading="eager" style={`--i:${i}`} />)}</div>}
+
   {slug === 'noor' && <svg class="mehndi" viewBox="-260 -260 520 520" fill="none">{petals.map(([n, a, b, w], k) => <g style={`--i:${k}`}>{Array.from({ length: n }, (_, i) => <path transform={`rotate(${f((i * 360) / n)})`} d={`M0-${a}C${w}-${a + 14} ${w}-${b - 16} 0-${b}C-${w}-${b - 16}-${w}-${a + 14} 0-${a}M0-${a + 12}V-${b - 12}`} />)}{Array.from({ length: n }, (_, i) => <circle transform={`rotate(${f(((i + .5) * 360) / n)})`} cy={-b + 4} r="3" />)}</g>)}<circle r="50" /><circle r="38" />{Array.from({ length: 10 }, (_, i) => <path transform={`rotate(${i * 36})`} d="M0-10C9-18 8-30 0-36-8-30-9-18 0-10" />)}</svg>}
 
   {slug === 'finance-pro' && <div class="ledger">{Array.from({ length: 11 }, (_, i) => <i style={`--w:${26 + Math.floor(rnd() * 68)}%;--i:${i}`} class:list={{ up: [2, 5, 9].includes(i) }}></i>)}<svg viewBox="0 0 400 300" preserveAspectRatio="none" fill="none"><path pathLength="1" vector-effect="non-scaling-stroke" d="M0 250h90v-60h80v24h70V110h80V40h80" /></svg></div>}
@@ -202,6 +204,7 @@ const people = slug === 'talentinfusion' && Array.from({ length: 34 }, (_, i) =>
 
   .s-oxygen { height: clamp(14rem, 32vw, 27rem); overflow: hidden; } .s-oxygen svg { height: 100%; } .s-oxygen polygon { stroke: #fff3d6; stroke-width: 6; stroke-linejoin: round; filter: drop-shadow(0 0 7px var(--accent)) drop-shadow(0 0 20px rgb(255 176 46 / .5)); }
 
+  .treats { display: grid; grid-template-columns: .62fr 1fr 1.5fr; gap: 3%; align-items: end; max-width: 42rem; margin-inline: auto; padding: 8% 5% 9%; border-radius: 0 0 40px 40px; background: #b9dbe8; border-top: clamp(2.5rem, 4vw, 3.75rem) solid; border-image: repeating-linear-gradient(90deg, #0c1f4d 0 calc(100% / 11), #fff calc(100% / 11) calc(200% / 11)) 100 0 0 / clamp(2.5rem, 4vw, 3.75rem) 0 0; } .treats img { width: 100%; }
   .arch { position: relative; display: grid; grid-template-columns: 1.25fr 1fr; gap: 1.25rem; align-items: end; max-width: 36rem; margin-inline: auto; } .arch img { width: 100%; height: clamp(20rem, 35vw, 31rem); object-fit: cover; border-radius: 999px 999px 12px 12px; } .arch img:nth-child(2) { height: clamp(15rem, 26vw, 23rem); } .arch svg { position: absolute; width: 62%; height: 6.5rem; left: -4%; bottom: -5.25rem; } .arch svg path { fill: var(--pop); }
 
   .mehndi { max-width: 36rem; margin-inline: auto; } .mehndi path, .mehndi circle { stroke: var(--accent); stroke-width: 1.8; } .mehndi g circle { fill: var(--accent); stroke: none; } .mehndi g { transform-origin: 0 0; }
@@ -216,6 +219,7 @@ const people = slug === 'talentinfusion' && Array.from({ length: 34 }, (_, i) =>
   }
   @media (hover: hover) { .s-albahr .combs > div:hover { transform: scale(1.06); } .polaroids > div:hover { rotate: 0deg; scale: 1.06; z-index: 2; } }
   @media (prefers-reduced-motion: no-preference) {
+    .treats img { animation: treat .8s calc(var(--i) * .12s + .2s) var(--out) both; } @keyframes treat { from { opacity: 0; transform: translateY(-3rem); } }
     .s-greenhomes > svg > path, .s-talentinfusion .match, .court path, .ledger svg path { stroke-dasharray: 1; stroke-dashoffset: 1; }
     .go.s-greenhomes > svg > path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.4s calc(var(--i) * 35ms) var(--out); } .s-greenhomes .pins > g { opacity: 0; } .go .pins > g { opacity: 1; transition: opacity .3s calc(.9s + var(--i) * 90ms); }
     .go .match { stroke-dashoffset: 0; transition: stroke-dashoffset .9s calc(.2s + var(--i) * .12s) var(--out); } .s-talentinfusion .rank { opacity: 0; } .go .rank { opacity: calc(1 - var(--i) * .13); transition: opacity .3s calc(.7s + var(--i) * .12s); }

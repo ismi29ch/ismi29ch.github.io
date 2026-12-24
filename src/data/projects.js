@@ -94,6 +94,16 @@ export const projects = [
     alt: 'Shapemorfi storefront with a vase of ribbed black print and carved oak',
   },
   {
+    slug: 'creamncrumb', name: 'Cream n\u00a0Crumb', kind: 'Dessert shop', tags: ['Stores'],
+    url: 'https://creamncrumb.web.app', embed: true, layout: 'split', voice: 'wide',
+    line: 'Park outside, order on your phone, and dessert comes to your car.',
+    about: 'Cream n Crumb serves soft serve, shakes and brownies in Chishtian until 2 AM. Customers build an order on the site and send it on WhatsApp with their car’s colour, so staff know where to bring it. I built it with Muhammad Haris.',
+    built: ['Searchable menu with prices', 'Orders sent on WhatsApp, for the car, a table or pick up', 'Combo deals that join two items already in the order', 'Opening films of three desserts', 'Live opening status that runs past midnight'],
+    stack: ['JavaScript', 'Firebase', 'WhatsApp'],
+    theme: { bg: '#fde7d9', ink: '#2e1710', accent: '#0b3a94', on: '#ffffff', pop: '#f3a21b' },
+    alt: 'Cream n Crumb home page with soft serve swirling into a waffle cone',
+  },
+  {
     slug: 'world-range', name: 'World Range Center', kind: 'Retail platform', tags: ['Stores', 'Tools'],
     url: 'https://worldrangecenter.web.app', embed: true, layout: 'split', voice: 'wide',
     line: 'The shop keeps selling when the internet does not.',

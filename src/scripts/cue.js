@@ -6,14 +6,14 @@ const ICON = {
   spark: 'M12 3l2 6 6 3-6 3-2 6-2-6-6-3 6-3z', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0', lost: 'M12 3l10 18H2zM12 10v4M12 17h.01',
   tag: 'M4 4h8l8 8-8 8-8-8zM8 8h.01', house: 'M4 11l8-7 8 7v9H4zM10 20v-5h4v5', screen: 'M3 5h18v11H3zM9 20h6M12 16v4', drop: 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z', till: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', wing: 'M4 18h16M6 14h12M8 10h9M10 6h5',
   ball: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8l4 3-2 5h-4l-2-5z', people: 'M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 20a6 6 0 0 1 12 0M16 6a3 3 0 0 1 0 6M18 15a6 6 0 0 1 3 5', vase: 'M8 3h8M9 3c0 4-3 5-3 10a6 6 0 0 0 3 8h6a6 6 0 0 0 3-8c0-5-3-6-3-10', cart: 'M3 4h3l3 11h9l3-8H7M10 20h.01M17 20h.01', car: 'M4 16v-4l3-5h10l3 5v4zM7 18v2M17 18v2M4 12h16', bulb: 'M9 18h6M10 21h4M8 15a6 6 0 1 1 8 0z',
-  gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-5 0-5-4-2-4 2 0 2 4 2 4zM12 7c5 0 5-4 2-4-2 0-2 4-2 4z', bell: 'M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12', jar: 'M7 3h10v3H7zM6 9c0-2 1-3 2-3h8c1 0 2 1 2 3v10c0 1-1 2-2 2H8c-1 0-2-1-2-2z', lotus: 'M12 5c3 3 3 8 0 12-3-4-3-9 0-12zM3 11c4 0 7 2 9 6-5 1-8-1-9-6zM21 11c-4 0-7 2-9 6 5 1 8-1 9-6z', chart: 'M4 20V10M10 20V4M16 20v-7M21 20H3', leaf: 'M5 19C4 9 10 4 20 4c0 10-5 16-15 15zM5 19l8-8',
+  cone: 'M7 10a5 5 0 1 1 10 0zM6 10h12l-6 11z', gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-5 0-5-4-2-4 2 0 2 4 2 4zM12 7c5 0 5-4 2-4-2 0-2 4-2 4z', bell: 'M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12', jar: 'M7 3h10v3H7zM6 9c0-2 1-3 2-3h8c1 0 2 1 2 3v10c0 1-1 2-2 2H8c-1 0-2-1-2-2z', lotus: 'M12 5c3 3 3 8 0 12-3-4-3-9 0-12zM3 11c4 0 7 2 9 6-5 1-8-1-9-6zM21 11c-4 0-7 2-9 6 5 1 8-1 9-6z', chart: 'M4 20V10M10 20V4M16 20v-7M21 20H3', leaf: 'M5 19C4 9 10 4 20 4c0 10-5 16-15 15zM5 19l8-8',
 };
 // path: [badge, motion, first label]
 const PAGE = {
   '/': ['spark', 'bounce', 'Meet the work'], '/work/': ['grid', 'bounce', 'Walk the row'], '/about/': ['user', 'float', 'More about me'], 
   townpost: ['tag', 'bounce', 'See the ads'], greenhomes: ['house', 'float', 'Take a tour'], pixeledu: ['screen', 'beat', 'Switch it on'], albahr: ['drop', 'float', 'Taste the shop'], 'albahr-pos': ['till', 'slam', 'Open the till'], 'arch-te': ['wing', 'float', 'Look inside'],
   titan: ['ball', 'roll', 'Kick off'], talentinfusion: ['people', 'bounce', 'Meet the matches'], shapemorfi: ['vase', 'roll', 'Turn it around'], 'world-range': ['cart', 'bounce', 'Browse the shelves'], 'auto-city': ['car', 'roll', 'Take a drive'], choudhary: ['bulb', 'beat', 'Lights on'],
-  eventors: ['gift', 'bounce', 'Open it up'], oxygen: ['bell', 'slam', 'Load the bar'], dairyland: ['jar', 'float', 'Lift the lid'], noor: ['lotus', 'float', 'See the looks'], 'finance-pro': ['chart', 'slam', 'Check the books'], rafhan: ['leaf', 'float', 'Into the field'],
+  creamncrumb: ['cone', 'bounce', 'Grab a cone'], eventors: ['gift', 'bounce', 'Open it up'], oxygen: ['bell', 'slam', 'Load the bar'], dairyland: ['jar', 'float', 'Lift the lid'], noor: ['lotus', 'float', 'See the looks'], 'finance-pro': ['chart', 'slam', 'Check the books'], rafhan: ['leaf', 'float', 'Into the field'],
 };
 const slug = location.pathname.match(/^\/work\/([^/]+)/)?.[1];
 const [icon, motion, hello] = PAGE[slug] ?? PAGE[location.pathname] ?? ['lost', 'roll', 'Find your way'];
@@ -97,9 +97,11 @@ function place() {
   }
   // Beside a row that scrolls sideways: sit under it and point along it until its end.
   row = null;
-  if (now === 'side' && !phone.matches) for (const r of rails) {
+  if (now === 'side') for (const r of rails) {
     const b = r.getBoundingClientRect();
-    if (b.top > 40 && b.bottom < H - SIZE - 8 && r.scrollLeft + r.clientWidth < r.scrollWidth - 8) { row = r; now = 'row'; x = (W - SIZE) / 2; y = b.bottom + 22; live = true; }
+    // On phones the button keeps its seat in the bar and only turns, while the row fills the middle of the screen.
+    if (phone.matches) { if (b.top > -40 && b.top < H * .45 && b.bottom > H * .6 && r.scrollLeft + r.clientWidth < r.scrollWidth - 8) row = r; }
+    else if (b.top > 40 && b.bottom < H - SIZE - 8 && r.scrollLeft + r.clientWidth < r.scrollWidth - 8) { row = r; now = 'row'; x = (W - SIZE) / 2; y = b.bottom + 22; live = true; }
   }
   // Phones: the bar tightens up and the button takes the seat it frees.
   const docked = phone.matches && now !== 'hero' && max >= 160;
