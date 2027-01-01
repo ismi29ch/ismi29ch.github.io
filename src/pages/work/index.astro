@@ -6,13 +6,13 @@ import { projects, tags } from '../../data/projects.js';
 import { site } from '../../data/site.js';
 const schema = [{ '@type': 'CollectionPage', name: 'Work', url: `${site.url}/work/`, author: { '@id': `${site.url}/#me` }, mainEntity: { '@type': 'ItemList', itemListElement: projects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: `${site.url}/work/${p.slug}/` })) } }];
 ---
-<Base title="Work" image="work" description="Nineteen projects by Muhammad Ismail: marketplaces, AI recruiting, school technology, stores, tills, gyms and farm apps. Open any without leaving the page." schema={schema}>
+<Base title="Work" image="work" description="Eighteen projects by Muhammad Ismail: marketplaces, AI recruiting, school technology, stores, tills, gyms and farm apps. Open any without leaving the page." schema={schema}>
   <header class="wrap top">
-    <h1 class="big">Nineteen projects, no two alike</h1>
+    <h1 class="big">Eighteen projects, no two alike</h1>
     <p class="lead">Each one keeps its own colours, type and character here, because that is how it was built.</p>
     <div class="bar">
       <div class="chips" role="group" aria-label="Filter projects">{['All', ...tags].map((t) => <button type="button" data-filter={t} aria-pressed={t === 'All'}>{t}</button>)}</div>
-      <div class="tell"><button type="button" class="motion" data-motion><Icon name="film" size={18} /><span>Pause films</span></button><p class="soft" data-count aria-live="polite">19 projects</p></div>
+      <div class="tell"><button type="button" class="motion" data-motion><Icon name="film" size={18} /><span>Pause films</span></button><p class="soft" data-count aria-live="polite">18 projects</p></div>
     </div>
   </header>
   <ul class="tiles all" data-name="All projects">

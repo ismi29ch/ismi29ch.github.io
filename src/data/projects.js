@@ -1,6 +1,7 @@
 // One entry per project. `theme` paints the project's page, tile and share image.
+// `hidden: true` takes a project off the whole site, and its page returns 404.
 // `embed: false` means the site refuses to be framed, so the built-in browser shows a capture.
-export const projects = [
+const all = [
   {
     slug: 'townpost', name: 'TownPost', kind: 'Classifieds platform', tags: ['AI', 'Platforms'], featured: true,
     url: 'https://townpost.ca', embed: true, layout: 'split', voice: 'wide',
@@ -84,7 +85,7 @@ export const projects = [
     alt: 'TalentInfusion home page with the headline Source Talent, Efficiently',
   },
   {
-    slug: 'shapemorfi', name: 'Shapemorfi', kind: '3D print and wood shop', tags: ['Stores'], featured: true,
+    slug: 'shapemorfi', hidden: true, name: 'Shapemorfi', kind: '3D print and wood shop', tags: ['Stores'], featured: true,
     url: 'https://shapemorfi.com', embed: false, layout: 'split', voice: 'serif',
     line: 'Half printed, half carved. You can turn it before you buy it.',
     about: 'Shapemorfi is a workshop in Cyprus that joins 3D printing with CNC-cut wood. The Shopify theme has custom sections, 3D product viewing and a quote form that takes one step at a time.',
@@ -197,6 +198,7 @@ export const projects = [
 ];
 
 export const tags = ['AI', 'Platforms', 'Stores', 'Business sites', 'Tools'];
+export const projects = all.filter((p) => !p.hidden);
 export const bySlug = (slug) => projects.find((p) => p.slug === slug);
 
 const files = import.meta.glob('../assets/shots/*.webp', { eager: true, import: 'default' });

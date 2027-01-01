@@ -11,7 +11,7 @@ import Face from '../components/Face.astro';
 import { projects, bySlug, shot } from '../data/projects.js';
 import { site, jobs } from '../data/site.js';
 
-const comps = { townpost: 'bleed', greenhomes: 'under', pixeledu: 'pair left', 'arch-te': 'bleed', titan: 'under', talentinfusion: 'bleed', albahr: 'pair', shapemorfi: 'under' };
+const comps = { townpost: 'bleed', greenhomes: 'under', pixeledu: 'pair left', 'arch-te': 'bleed', titan: 'under', talentinfusion: 'bleed', albahr: 'pair' };
 const panels = Object.keys(comps).map(bySlug);
 const rest = projects.filter((p) => !p.featured);
 // Problems I have solved. Facts come from site.js and projects.js, and together the cards cover every project.
@@ -35,9 +35,9 @@ const layers = [
   { name: 'Run a whole business', result: 'Shop, stock and till, even offline', slugs: ['world-range', 'choudhary', 'albahr', 'albahr-pos', 'auto-city', 'arch-te', 'rafhan'],
     problem: 'A shop has to keep selling when the internet drops.',
     did: 'I built the storefront, stock and offline till for World Range and Choudhary Electric. Al Bahr, Auto City, Archangel and Rafhan use tools I built too.' },
-  { name: 'Launch a brand', result: 'Eight shops and sites', slugs: ['creamncrumb', 'shapemorfi', 'titan', 'oxygen', 'eventors', 'dairyland', 'noor', 'finance-pro'],
-    problem: 'Eight businesses, and none should look like a template.',
-    did: 'Cream n Crumb takes orders from your car. Shapemorfi’s products turn in 3D. TITAN takes bookings online. Each one has its own look.' },
+  { name: 'Launch a brand', result: 'Seven shops and sites', slugs: ['creamncrumb', 'titan', 'oxygen', 'eventors', 'dairyland', 'noor', 'finance-pro'],
+    problem: 'Seven businesses, and none should look like a template.',
+    did: 'Cream n Crumb takes orders from your car. TITAN takes bookings online. Each one has its own look.' },
 ].map((l, i) => { const t = bySlug(l.slugs[0]).theme; return { ...l, id: i + 1, c: l.c ?? [t.bg, t.ink] }; });
 const months = [26, 28, 18, 5];
 const first = [...'Muhammad'], last = [...'Ismail'];
@@ -52,7 +52,7 @@ const host = (p) => p.url && new URL(p.url).host;
     <div class="me"><Face priority sizes="(max-width: 720px) 104vw, 47vw" /></div>
     <div class="sheet"><div class="intro">
       <p class="lead"><strong>Lead full-stack and AI engineer.</strong> I take products end to end: the architecture, the backend, the interface, and the team that ships them.</p>
-      <div class="go"><Button href="/contact/" icon="mail">Write to me</Button><a class="link" href="/work/">See 19 projects</a></div>
+      <div class="go"><Button href="/contact/" icon="mail">Write to me</Button><a class="link" href="/work/">See 18 projects</a></div>
     </div>
     <dl class="facts">
       <div><dt>Now</dt><dd>Leading at Studio Shoku</dd></div>
